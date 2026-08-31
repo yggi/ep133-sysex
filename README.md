@@ -42,7 +42,7 @@ arithmetic shown in [docs/PROTOCOL.md](docs/PROTOCOL.md):
   `0x61 = INIT`, `0x77 = INFO` and so on; those are request ids that recurred
   in one capture. Modelling it correctly turns blind 20–100 ms sleeps into real
   request/response correlation.
-- **The 7-bit packing stride is 8, not 9.** A 139-byte GREET response cannot
+- **The 7-bit packing stride is 8, not 9.** A 162-byte GREET response cannot
   close at stride 9.
 - **Responses carry an unpacked status byte** that no published spec states.
 - **Responses are paged**: a 2-byte page header plus at most 320 data bytes.

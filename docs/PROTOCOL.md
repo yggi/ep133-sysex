@@ -211,17 +211,20 @@ TX  F0 00 20 76 33 40 60 04 05 10 04 00 00 03 68 F7
 Sizes: packing *n* bytes yields `n + ceil(n / 7)`.
 
 **One published spec says "9-byte groups". The arithmetic rules it out.** The
-GREET response is exactly 139 bytes:
+OS 2.5.1 GREET response is exactly 162 bytes:
 
 ```
   9  header (F0, 3 mfg, 33, 40, b6, b7, cmd)
 + 1  status
-+ 128  16 groups x 8
++ 151  packed: a 132-byte info string at stride 8
+       (18 full groups x 8 + a 7-byte tail)
 + 1  F7
-= 139
+= 162
 ```
 
-At stride 9 the message cannot close on those bytes. Stride is 8.
+At stride 9 the same info string closes at 160 bytes, not 162, so the message
+cannot close on those bytes. Stride is 8. (The earlier OS 1.1.2 capture, whose
+info string omits `base_sku`, is 139 bytes by the same arithmetic.)
 
 ## 4.2 The status byte [verified]
 

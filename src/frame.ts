@@ -18,8 +18,9 @@
  *
  * Responses carry one UNPACKED status byte before the packed payload
  * (0x00 = OK, 0x01 = error followed by an ASCII reason). Requests do not.
- * Verified by byte arithmetic on the 139-byte GREET response: 9 header bytes
- * + 1 status + 16 packed groups x 8 + F7 = 139 exactly.
+ * Verified by byte arithmetic on the 162-byte OS 2.5.1 GREET response: 9 header
+ * bytes + 1 status + 151 packed (a 132-byte info string at stride 8) + F7 = 162
+ * exactly. Stride 9 would close at 160, not 162.
  */
 
 import { pack7, unpack7 } from './packing.js';

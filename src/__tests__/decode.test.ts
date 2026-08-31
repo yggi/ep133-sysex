@@ -26,26 +26,27 @@ describe('device info', () => {
     const info = parseDeviceInfo(payloadOf(fx.GREET_RESPONSE));
     expect(info.raw).toBe(fx.GREET_INFO_STRING);
     expect(info.product).toBe('EP-133');
-    expect(info.osVersion).toBe('1.1.2');
+    expect(info.osVersion).toBe('2.5.1');
     expect(info.sku).toBe('TE032AS001');
-    expect(info.serial).toBe('E3PTV2JT');
+    expect(info.serial).toBe('XXXXXXXX'); // masked in the committed capture
   });
 });
 
 describe('directory listing', () => {
-  it('decodes the first two entries of a captured /sounds listing', () => {
+  it('decodes a full captured /sounds first page (21 entries)', () => {
     const { header, entries } = parseListing(payloadOf(fx.LIST_RESPONSE_HEAD));
     expect(hex(header)).toBe('00 00');
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(21);
     expect(entries[0]).toMatchObject({ node: 1, name: '001.pcm', size: 44824, isDir: false });
     expect(entries[1]).toMatchObject({ node: 2, name: '002.pcm', size: 43270, isDir: false });
+    expect(entries[20]).toMatchObject({ node: 21, name: '021.pcm', isDir: false });
   });
 
   it('stops cleanly on a truncated entry rather than inventing one', () => {
     const full = payloadOf(fx.LIST_RESPONSE_HEAD);
     const clipped = full.slice(0, full.length - 4);
     const { entries, trailing } = parseListing(clipped);
-    expect(entries).toHaveLength(1);
+    expect(entries).toHaveLength(20);
     expect(trailing.length).toBeGreaterThan(0);
   });
 });

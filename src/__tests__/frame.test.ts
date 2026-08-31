@@ -9,24 +9,24 @@ const eq = (a: Uint8Array, b: Uint8Array) => expect(hex(a)).toBe(hex(b));
 
 describe('request framing', () => {
   it('reproduces the captured GREET request byte for byte', () => {
-    // b6 0x77 = IS_REQUEST | HAS_ID | (id >> 7); b7 0x14 => id = (0x37 & 0x1F) << 7 | 0x14
-    const id = ((0x77 & 0x1f) << 7) | 0x14;
+    // b6 0x60 = IS_REQUEST | HAS_ID | (id >> 7); b7 0x01 => id = 1
+    const id = ((0x60 & 0x1f) << 7) | 0x01;
     eq(greet(id).bytes, fx.GREET_REQUEST);
   });
 
   it('reproduces the captured LIST request, exercising the encoder', () => {
-    const id = ((0x77 & 0x1f) << 7) | 0x1d;
+    const id = ((0x60 & 0x1f) << 7) | 0x04;
     eq(list(id, NODE.SOUNDS).bytes, fx.LIST_REQUEST);
   });
 
   it('reproduces the captured STAT request', () => {
-    const id = ((0x77 & 0x1f) << 7) | 0x1c;
+    const id = ((0x60 & 0x1f) << 7) | 0x07;
     eq(stat(id, projectNode(1)).bytes, fx.STAT_REQUEST);
   });
 
   it('reproduces the captured session init pair', () => {
-    eq(greet(((0x61 & 0x1f) << 7) | 0x17).bytes, fx.INIT_PAIR[0]);
-    eq(fileInit(((0x61 & 0x1f) << 7) | 0x18).bytes, fx.INIT_PAIR[1]);
+    eq(greet(((0x60 & 0x1f) << 7) | 0x01).bytes, fx.INIT_PAIR[0]);
+    eq(fileInit(((0x60 & 0x1f) << 7) | 0x02).bytes, fx.INIT_PAIR[1]);
   });
 
   it('emits the universal inquiry unchanged', () => {
@@ -44,13 +44,13 @@ describe('response parsing', () => {
     expect(parsed.kind).toBe('te');
     if (parsed.kind !== 'te') return;
     expect(parsed.isRequest).toBe(false);
-    expect(parsed.requestId).toBe(((0x37 & 0x1f) << 7) | 0x14);
+    expect(parsed.requestId).toBe(((0x20 & 0x1f) << 7) | 0x01);
     expect(parsed.cmd).toBe(Cmd.GREET);
     expect(parsed.status).toBe(0x00);
   });
 
   it('correlates a response to its request by id', () => {
-    const id = ((0x77 & 0x1f) << 7) | 0x14;
+    const id = ((0x60 & 0x1f) << 7) | 0x01;
     const req = parseMessage(greet(id).bytes);
     const res = parseMessage(fx.GREET_RESPONSE);
     expect(req.kind === 'te' && res.kind === 'te' && req.requestId === res.requestId).toBe(true);

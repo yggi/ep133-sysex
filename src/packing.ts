@@ -7,8 +7,8 @@
  * group. A trailing partial group carries its own flag byte.
  *
  * Provenance: reconstructed from observed wire behavior, then verified
- * byte-exactly against a captured 139-byte GREET response (see
- * __tests__/fixtures.ts). Stride is 8, not 9 — one
+ * byte-exactly against a captured 162-byte GREET response (see
+ * testing/fixtures.ts). Stride is 8, not 9 — one
  * published community spec says "9-byte groups", which the byte arithmetic
  * of a real capture rules out.
  */

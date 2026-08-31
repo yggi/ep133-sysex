@@ -7,10 +7,11 @@ and published what they saw.
 — the first public working SysEx dumps, the WAV header requirements, and the
 vendored bring-up trace (originally by wmealing) that bootstrapped this project.
 That repository ships under no license, so the fixtures in
-`src/testing/fixtures.ts` that were first transcribed from its trace are being
-re-derived from our own hardware captures — see [traces/](traces/). The
-protocol facts were never anyone's to own; this makes the captured bytes
-first-party too. The debt for getting the work off the ground stands regardless.
+`src/testing/fixtures.ts` that were first transcribed from its trace have been
+re-derived from our own hardware captures — see [traces/](traces/). No shipped
+byte comes from it any more. The protocol facts were never anyone's to own; this
+makes the captured bytes first-party too. The debt for getting the work off the
+ground stands regardless.
 
 **[icherniukh/ep133-krate](https://github.com/icherniukh/ep133-krate)** — the
 deepest live-wire RE published: captures, a confidence matrix, the upload and
