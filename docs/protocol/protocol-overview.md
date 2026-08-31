@@ -29,11 +29,11 @@ revising.
 | Date | 2026-08-30 |
 
 Published community reverse engineering stops at **OS 2.0.5**. Where 2.5.1
-differs, the pages say so; [[version-matrix]] collects every known difference in one
-table.
+differs, the pages say so; the [version matrix](../firmware/version-matrix.md) collects every known difference in
+one table.
 
 Confidence markers and the trace-to-test provenance chain are described in
-[[conventions]].
+[Conventions](../conventions.md).
 
 ## Corrections to the published record
 
@@ -43,12 +43,12 @@ silently incomplete, or both.
 
 | Published | Actually | Consequence |
 |---|---|---|
-| Byte 6 is an opcode (`0x61` = INIT, `0x77` = INFO, …) | Bytes 6–7 are a **12-bit request id** | Real request/response correlation replaces blind 20–100 ms sleeps — see [[framing]] |
-| The 7-bit packing stride is 9 | The stride is **8** | A 162-byte GREET response cannot close at stride 9 — see [[payload-encoding]] |
-| — | Responses carry an **unpacked status byte** | Decoding without it yields convincing garbage — see [[payload-encoding]] |
-| — | Responses are **paged**: 2-byte header, at most 320 data bytes | A naive listing reports 21 of 340 samples — see [[payload-encoding]] |
-| The LIST "constant zeros" are constant | They are a **page index** | Same failure, same cause — see [[commands]] |
-| — | Slot ids are **sparse and banked** | 340 samples spread over ids up to 724 — see [[address-space]] |
+| Byte 6 is an opcode (`0x61` = INIT, `0x77` = INFO, …) | Bytes 6–7 are a **12-bit request id** | Real request/response correlation replaces blind 20–100 ms sleeps — see [Framing and request ids](framing.md) |
+| The 7-bit packing stride is 9 | The stride is **8** | A 162-byte GREET response cannot close at stride 9 — see [Payload encoding](payload-encoding.md) |
+| — | Responses carry an **unpacked status byte** | Decoding without it yields convincing garbage — see [Payload encoding](payload-encoding.md) |
+| — | Responses are **paged**: 2-byte header, at most 320 data bytes | A naive listing reports 21 of 340 samples — see [Payload encoding](payload-encoding.md) |
+| The LIST "constant zeros" are constant | They are a **page index** | Same failure, same cause — see [Commands](commands.md) |
+| — | Slot ids are **sparse and banked** | 340 samples spread over ids up to 724 — see [Address space](address-space.md) |
 
 The arithmetic behind each is on the page it links to.
 
@@ -56,13 +56,13 @@ The arithmetic behind each is on the page it links to.
 
 | Layer | Page | Depends on a host? |
 |---|---|---|
-| Web MIDI, origins, latency | [[transport]] | Yes |
-| SysEx frame, request ids | [[framing]] | No |
-| 7-bit codec, status byte, paging | [[payload-encoding]] | No |
-| Commands and status codes | [[commands]] | No |
-| Slots, nodes, pads | [[address-space]] | No |
-| Metadata schemas | [[metadata-schemas]] | No |
-| Sample format | [[audio-format]] | No |
+| Web MIDI, origins, latency | [Transport and host layer](transport.md) | Yes |
+| SysEx frame, request ids | [Framing and request ids](framing.md) | No |
+| 7-bit codec, status byte, paging | [Payload encoding](payload-encoding.md) | No |
+| Commands and status codes | [Commands](commands.md) | No |
+| Slots, nodes, pads | [Address space](address-space.md) | No |
+| Metadata schemas | [Metadata schemas](metadata-schemas.md) | No |
+| Sample format | [Audio format](audio-format.md) | No |
 
 Everything below the transport layer is byte-in, byte-out. The library reflects
 that split: only `session` and above touch a `Transport`.
@@ -72,10 +72,8 @@ that split: only `session` and above touch a `Transport`.
 Only the **safe tier** is implemented — `GREET`, `FILE_INIT`, `LIST`, `STAT`,
 `METADATA GET`, plus the read-only `GET` and `PLAYBACK` probes. Write,
 destructive and forbidden tiers are documented where they are known and absent
-from the code by choice. See the [safety policy](../../SAFETY.md) and
-[[bricking-and-guardrails]].
+from the code by choice. See the [safety policy](../../SAFETY.md) and the [write-tier guardrails](../firmware/bricking-and-guardrails.md).
 
-Unresolved items are collected in [[open-questions]]. Where this document disagrees
+Unresolved items are collected in [Open questions](../open-questions.md). Where this document disagrees
 with earlier published work it says so and shows its working; corrections are
-welcome in both directions. Prior work is credited in
-[Acknowledgments](../../ACKNOWLEDGMENTS.md).
+welcome in both directions. Prior work is credited in [Acknowledgments](../../ACKNOWLEDGMENTS.md).

@@ -27,10 +27,10 @@ forbidden tiers.
 
 This is the gating unknown for everything downstream, and it is stated in full
 in [docs/open-questions.md](docs/open-questions.md#the-get-page-size). Metadata
-and `LIST` both cap at 320 data bytes per page. If `GET` does the same, a 44 kB sample is ~140
-round trips and a 346 kB one is over a thousand — which decides whether sample
-download is a progress bar or a background job, and therefore what the API
-should look like.
+and `LIST` both cap at 320 data bytes per page. If `GET` does the same, a 44 kB
+sample is ~140 round trips and a 346 kB one is over a thousand — which decides
+whether sample download is a progress bar or a background job, and therefore
+what the API should look like.
 
 Cheap to answer: `FILE_INIT`, then `03 00 <fid>` on a node you have just
 `STAT`ed cleanly, then one `03 01` page, and measure. Read-only, but read

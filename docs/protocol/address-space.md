@@ -36,7 +36,7 @@ unchanged on 2.5.1:
 
 Every id in an "empty" range returns `invalid id`. No hidden nodes exist in the
 gaps, and no node of an unknown type appears anywhere in the space — see
-[[read-path-audit#The node space holds no hidden nodes|the scan behind this]].
+[the scan behind this](../firmware/read-path-audit.md#the-node-space-holds-no-hidden-nodes).
 
 **Node 0 is the filesystem root.** An unnamed, self-referential directory
 (`parent=0`), the ancestor of `/sounds` and `/projects`, exposed by no
@@ -69,7 +69,7 @@ Three consequences for any client:
 - a listing of 340 samples whose last id is 724 is normal, not corruption.
 
 The sparseness has a physical explanation: `/sounds` is a filesystem on the
-external SPI-NOR part, not on the MCU's internal flash. See [[hardware#Storage|storage]].
+external SPI-NOR part, not on the MCU's internal flash. See [storage](../firmware/hardware.md#storage).
 
 ## Project tree
 
@@ -156,7 +156,7 @@ Observed values:
 **`CAPABILITY_READ` on a directory does not mean GET-readable.** `GET_INIT`
 against nodes 0, 1000 and 2000 is rejected with `invalid id`; on directories the
 bit means something else, most plausibly "files can be created here". See
-[[read-path-audit#GET rejects directory nodes|the read path audit]].
+[the read path audit](../firmware/read-path-audit.md#get-rejects-directory-nodes).
 
 Type values **0** and **3** have no known name. The firmware error string
 `offset not supported for raw` implies such nodes exist, but none appears

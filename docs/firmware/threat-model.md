@@ -34,7 +34,7 @@ ranking below is what says the read-only line is drawn in the right place.
 
 **[verified]** Forging an accepted image means an ECDSA-P256 signature under
 Teenage Engineering's private key. That key is stable across the whole 2.x line
-([[cryptography#The signing key has never rotated|the key never rotated]]) and never present in any file. **Dead end.**
+([the key never rotated](cryptography.md#the-signing-key-has-never-rotated)) and never present in any file. **Dead end.**
 
 ## Recovering the image key from the files
 
@@ -43,9 +43,9 @@ Nothing in the `.tfw` leaks it. **Dead end from files alone.**
 
 ## Static analysis
 
-**[verified]** The **plaintext section** ([[unencrypted-section]]) needs nothing
-broken: 86 KB of Thumb-2 shipping in the clear, and the only part that changes
-size between versions, so it is where observable content lives.
+**[verified]** The [**plaintext section**](unencrypted-section.md) needs nothing broken: 86 KB of Thumb-2
+shipping in the clear, and the only part that changes size between versions, so
+it is where observable content lives.
 
 What it is not is the *main* application — that is inside the encrypted body and
 stays dark without the key. Partial static analysis yes; full image no. A live
@@ -72,9 +72,9 @@ with observed behaviour:
 
 - **The paged-response and request-id machinery.** Responses cap at 320 data
   bytes plus a 2-byte page header, correlated by a 12-bit id. A parser that
-  trusts a length or offset field from the host is the classic embedded foothold.
-  Pagination is a page index, metadata needs a specific page word, slot ids are
-  sparse — all fields the firmware must range-check.
+  trusts a length or offset field from the host is the classic embedded
+  foothold. Pagination is a page index, metadata needs a specific page word,
+  slot ids are sparse — all fields the firmware must range-check.
 - **The sample-upload path.** Writing sample data means the device allocates,
   addresses and copies host-influenced bytes into the SPI-NOR filesystem. Sparse
   banked ids and the 2.5.1 `sample.start` / `sample.end` additions are exactly
@@ -84,11 +84,11 @@ with observed behaviour:
   staging area — runs before the signature check. Bugs there are how signed-boot
   devices get popped without the signature ever being broken.
 
-None of this is known to exist. The audit in [[read-path-audit]] found the read half
-of that surface properly bounds-checked, with the one documented exception. But
-if there is a software way onto this device, it is here, not in the maths — and
-finding out requires explicitly write-tier probing that this project keeps out
-of scope by design.
+None of this is known to exist. The [read path audit](read-path-audit.md) found the read half of that
+surface properly bounds-checked, with the one documented exception. But if there
+is a software way onto this device, it is here, not in the maths — and finding
+out requires explicitly write-tier probing that this project keeps out of scope
+by design.
 
 ## Rollback is unenforced
 

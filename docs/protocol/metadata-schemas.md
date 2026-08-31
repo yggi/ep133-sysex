@@ -9,7 +9,7 @@ updated: 2026-08-31
 # Metadata schemas
 
 `METADATA GET` returns an ASCII JSON document, paged by byte and terminated by a
-NUL after the closing brace. Read the paging rules in [[commands#METADATA GET|METADATA GET]] before
+NUL after the closing brace. Read the paging rules in [METADATA GET](commands.md#metadata-get) before
 consuming these: a value can be torn across a page boundary, so pages must be
 concatenated before parsing.
 
@@ -44,7 +44,7 @@ the OS 2.5 metadata schema.
 **The unit is frames, not bytes.** Slot 1 is 44,824 bytes and reports
 `sample.end: 22412` — exactly bytes ÷ 2, consistent with mono 16-bit — and the
 default is the whole sample. Duration is `sample.end / samplerate`; 0.478 s for
-slot 1. See [[audio-format]].
+slot 1. See [Audio format](audio-format.md).
 
 The two levels record different things:
 
@@ -81,7 +81,7 @@ Complete in a single page.
 
 **[verified]** Neither document contains a reverse flag or any arpeggiator
 field, despite both being headline OS 2.5 features. Wherever that state lives,
-it is not in slot or pad metadata. **[unknown]** — see [[open-questions]].
+it is not in slot or pad metadata. **[unknown]** — see [Open questions](../open-questions.md).
 
 ## Write semantics
 

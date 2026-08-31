@@ -33,7 +33,7 @@ Slot 1, `001.pcm`, 44,824 bytes:
 ```
 
 The agreement between the file size in the directory listing and `sample.end` in
-[[metadata-schemas#Slot metadata|slot metadata]] is what establishes the unit as frames rather than bytes.
+[slot metadata](metadata-schemas.md#slot-metadata) is what establishes the unit as frames rather than bytes.
 
 ## Upload requirements
 

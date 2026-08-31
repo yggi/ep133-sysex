@@ -68,7 +68,7 @@ left dangling without an `F7`.
 
 Reassembly on `F0`/`F7` is implemented anyway — the cost is trivial and the
 failure mode of omitting it is silent corruption on a stack that behaves
-differently. Given the 322-byte response cap in [[payload-encoding]], messages large
+differently. Given the 322-byte response cap in [Payload encoding](payload-encoding.md), messages large
 enough to fragment may never occur.
 
 ## Latency
@@ -85,11 +85,11 @@ enough to fragment may never occur.
 
 A full 17-page enumeration of 340 samples completes in about 90 ms of device
 time. The fixed 20–100 ms inter-message sleeps that published implementations
-use are unnecessary; correlating on the request id ([[framing#The request id|the request id]]) removes the
+use are unnecessary; correlating on the request id ([the request id](framing.md#the-request-id)) removes the
 need for them entirely.
 
 ## Power
 
 The device should run on its own batteries rather than drawing from phone bus
 power. This is advisory for the read-only tier and becomes load-bearing the
-moment writes exist — see [[bricking-and-guardrails]].
+moment writes exist — see the [write-tier guardrails](../firmware/bricking-and-guardrails.md).

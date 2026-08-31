@@ -23,9 +23,9 @@ F0 00 20 76 33 40 <b6> <b7> <cmd> [status] <packed7 payload> F7
 | 5 | `40` | constant |
 | 6 | flags + id high | see below |
 | 7 | id low | see below |
-| 8 | cmd | top-level command — [[commands]] |
-| 9 | status | **responses only** — [[commands#Status codes]] |
-| 10… | packed7 | payload — [[payload-encoding]] |
+| 8 | cmd | top-level command — [Commands](commands.md) |
+| 9 | status | **responses only** — [Status codes](commands.md#status-codes) |
+| 10… | packed7 | payload — [Payload encoding](payload-encoding.md) |
 | last | `F7` | SysEx end |
 
 Minimum message: 10 bytes, a `GREET` request with no payload.
@@ -80,7 +80,7 @@ above.
 The practical consequence is the whole reason to model it correctly: a client
 can correlate replies to requests, with real timeouts and an in-flight window,
 instead of sleeping between messages and hoping. This is where the
-order-of-magnitude difference in [[transport#Latency|latency]] comes from.
+order-of-magnitude difference in [latency](transport.md#latency) comes from.
 
 ### Allocation
 
@@ -90,7 +90,7 @@ The device does not appear to care about ordering or reuse.
 ## Reassembly
 
 The library reassembles on `F0`/`F7` even though no fragmentation has ever been
-observed — see [[transport#Delivery characteristics|delivery characteristics]] for why.
+observed — see [delivery characteristics](transport.md#delivery-characteristics) for why.
 
 Implementation: `src/frame.ts`, `SysexAssembler`. Every claim on this page is
 asserted in `src/__tests__/frame.test.ts`.

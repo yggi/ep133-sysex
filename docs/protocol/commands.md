@@ -12,8 +12,8 @@ Byte 8 of the frame selects a top-level command. For `FILE`, the first raw
 payload byte selects a sub-operation, and some sub-operations take a further
 sub-op byte.
 
-Tiers are defined in the [safety policy](../../SAFETY.md). Only safe-tier
-commands exist in this library's code.
+Tiers are defined in the [safety policy](../../SAFETY.md). Only safe-tier commands exist in this
+library's code.
 
 ## Top-level commands
 
@@ -23,7 +23,7 @@ Byte 8 of the frame. **[verified]**
 |---|---|---|---|
 | `0x01` | `GREET` | safe | implemented |
 | `0x02` | `ECHO` | — | **[unknown]** — named in TE's JS constants, never called by any observed tooling |
-| `0x03` | `DFU` | forbidden | `DFU_ENTER`, `DFU_ENTER_MIDI`, `DFU_EXIT`. Sends the device to the bootloader; firmware then arrives over MIDI SysEx, not USB mass storage. **Deliberately unexplored** — [[cryptography#Why DFU is closed|why DFU is closed]] |
+| `0x03` | `DFU` | forbidden | `DFU_ENTER`, `DFU_ENTER_MIDI`, `DFU_EXIT`. Sends the device to the bootloader; firmware then arrives over MIDI SysEx, not USB mass storage. **Deliberately unexplored** — [why DFU is closed](../firmware/cryptography.md#why-dfu-is-closed) |
 | `0x05` | `FILE` | mixed | everything below |
 | `0x7F` | `PRODUCT_SPECIFIC` | — | **[unknown]** — constant defined in TE's tooling, zero observed implementation |
 
@@ -63,7 +63,7 @@ os_version:2.5.1;sw_version:2.5.1;bl_version:1000.0.10;serial:XXXXXXXX
 ```
 
 The "null every 8th character" that puzzled early reverse engineering is the
-packed7 flag byte — always zero here, because ASCII is 7-bit ([[payload-encoding#packed7|packed7]]).
+packed7 flag byte — always zero here, because ASCII is 7-bit ([packed7](payload-encoding.md#packed7)).
 
 **Version difference [verified]:**
 
@@ -97,7 +97,7 @@ ignored, or it selects something not yet identified.
 
 The `0x00400000` word is presumably a maximum response length, and has no
 observable effect: the device caps responses at 322 raw bytes regardless
-([[payload-encoding#Paging|paging]]).
+([paging](payload-encoding.md#paging)).
 
 The response payload `0C 00 00 02 00` is **[unknown]** and identical across both
 firmware versions. `0x0200` = 512 is suggestive — it matches the session chunk
@@ -119,7 +119,7 @@ RX  … raw: 00 00 | 00 01 1D 00 00 AF 18 "001.pcm\0" | 00 02 1D 00 00 A9 06 "00
                   └ node 1, file, 44824 bytes
 ```
 
-Flags are decoded in [[address-space#Node flags|node flags]].
+Flags are decoded in [node flags](address-space.md#node-flags).
 
 **The two bytes before the node are a page index**, not the constant zeros the
 published record describes, and not an entry offset.
@@ -129,7 +129,7 @@ from page 0 straight to page 21, receives an empty response, and looks exactly
 like a directory holding 21 samples. On a device holding 340, it reports 21 and
 the arithmetic looks plausible. Twenty-one entries per page holds only for
 7-character names; the count varies with name length, so **the only reliable
-stop condition is an empty page** ([[payload-encoding#Paging|paging]]).
+stop condition is an empty page** ([paging](payload-encoding.md#paging)).
 
 ## STAT
 
@@ -144,7 +144,7 @@ RX  … raw: 0B B8 07 D0 0E 00 00 00 00 "01\0"
 ```
 
 Root directories report `parent 0`; the root itself is self-referential
-([[address-space#The node map|the node map]]).
+([the node map](address-space.md#the-node-map)).
 
 `STAT` is safe for any node id. It is the enumeration primitive and the only
 operation this project points at an address it does not already understand.
@@ -174,11 +174,10 @@ notices, because there remaining equals total — but a client that subtracts
 offset`. Use the returned count directly.
 
 Bounds behaviour, including which offsets are rejected and which node types
-`GET` accepts, is in [[read-path-audit]].
+`GET` accepts, is in the [read path audit](../firmware/read-path-audit.md).
 
 An extended `GET_INIT` form exists — eight zero bytes and then trailing
-`extraArgs` — and is
-[[read-path-audit#extraArgs is inert|inert on both firmware versions]].
+`extraArgs` — and is [inert on both firmware versions](../firmware/read-path-audit.md#extraargs-is-inert).
 
 ## PLAYBACK
 
@@ -188,8 +187,7 @@ An extended `GET_INIT` form exists — eight zero bytes and then trailing
 speaker; nothing is returned over SysEx.
 
 **PLAYBACK does not bounds-check the offset.** This is a genuine divergence from
-the `GET` path — see
-[[read-path-audit#PLAYBACK does not bounds-check its offset|the read path audit]].
+the `GET` path — see [the read path audit](../firmware/read-path-audit.md#playback-does-not-bounds-check-its-offset).
 
 ## METADATA GET
 
@@ -219,7 +217,7 @@ assembler that concatenates before parsing is mandatory; anything that parses
 per page fails on most documents.
 
 The final page ends with a NUL after the closing brace. Schemas are in
-[[metadata-schemas]].
+[Metadata schemas](metadata-schemas.md).
 
 ## METADATA SET
 
@@ -232,7 +230,7 @@ raw: 07 01 14 5B {"sym":2} 00
              └ node 5211
 ```
 
-Write tier — not implemented here. Semantics in [[metadata-schemas#Write semantics|write semantics]].
+Write tier — not implemented here. Semantics in [write semantics](metadata-schemas.md#write-semantics).
 
 ## Status codes
 

@@ -28,7 +28,7 @@ not in the file. There is no seam here.
 **[verified structure]** What makes an image bootable.
 
 The bootloader has a public key baked in. Each image carries, in its
-[[tfw-container#TLV trailer|TLV trailer]]:
+[TLV trailer](tfw-container.md#tlv-trailer):
 
 | Tag | Purpose |
 |---|---|
@@ -97,4 +97,4 @@ pursue. No image this project could build would be accepted by the bootloader,
 so a DFU path in the tooling has zero upside and unbounded downside.
 
 `DFU` (`cmd 0x03`) is therefore in the **forbidden** tier as a demonstrated
-fact, not as caution. See the [safety policy](../../SAFETY.md) and [[threat-model]].
+fact, not as caution. See the [safety policy](../../SAFETY.md) and the [threat model](threat-model.md).

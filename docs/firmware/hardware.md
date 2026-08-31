@@ -15,7 +15,7 @@ borrowed]**
 The part number comes from Tina Lakinger's 2024 teardown **[borrowed]**. The
 firmware confirms the family independently: every peripheral base address in the
 unencrypted code section lands on the PSoC 6 memory map, and nothing else does
-**[verified]**. The literal-pool evidence is in [[unencrypted-section#Where it thinks it lives|the literal-pool clusters]].
+**[verified]**. The literal-pool evidence is in [the literal-pool clusters](unencrypted-section.md#where-it-thinks-it-lives).
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ future use, because a BLE stack would live in the encrypted image.
 **The M0+ exists.** On PSoC 6 the M0+ conventionally runs the boot path and the
 radio controller while the M4F runs the application. A dual-core split is the
 natural explanation for the update file carrying two independent sections
-([[tfw-container#Byte map|the byte map]]), but the mapping is not proven **[inferred]**.
+([the byte map](tfw-container.md#byte-map)), but the mapping is not proven **[inferred]**.
 
 ## The rest of the board
 
@@ -55,11 +55,11 @@ the device reporting capacity rather than probing for it.
 **This explains the shape of the protocol's address space.** The `/sounds` node
 tree paged over SysEx is a filesystem on the *external* SPI NOR, not on the
 MCU's 1 MB internal flash. That is why slot ids are sparse and banked
-([[address-space#Slots|slot ids]]), and why 340 samples occupy 40.12 MB while the entire firmware is
+([slot ids](../protocol/address-space.md#slots)), and why 340 samples occupy 40.12 MB while the entire firmware is
 under half a megabyte **[inferred]**.
 
 It also draws the line that matters for safety: the SPI NOR is rewritable and
-recoverable, internal flash is not. See [[bricking-and-guardrails#Failure modes|the failure-mode ranking]].
+recoverable, internal flash is not. See [the failure-mode ranking](bricking-and-guardrails.md#failure-modes).
 
 ## Peripheral blocks the firmware touches
 

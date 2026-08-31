@@ -24,7 +24,7 @@ does not cover.
 | `0x00480`–`0x5F58F` | 389,392 | **Encrypted image body** |
 | `0x5F590`–`0x5F6BA` | 299 | **MCUboot TLV trailer**, magic `0x6907` |
 | `0x5F6BB`–`0x6007F` | 2,501 | Zero padding |
-| `0x60080`–`0x75217` | 86,424 | **Unencrypted Cortex-M code + data** — [[unencrypted-section]] |
+| `0x60080`–`0x75217` | 86,424 | **Unencrypted Cortex-M code + data** — [The unencrypted section](unencrypted-section.md) |
 
 Offsets are for 2.5.1. In 2.0.5 the MCUboot image is the same length
 (`ih_img_size = 0x5f110` in both), so the header and TLV land identically; only
@@ -79,7 +79,7 @@ is exactly right: MCUboot signs the *plaintext* image and the body is stored
 encrypted, so the digest cannot be reproduced without the content key. That
 fixes the ordering — sign the cleartext, then encrypt — and is a second reason
 the image is tamper-evident but opaque. Full decomposition of the tags is in
-[[cryptography]].
+[signing and encryption](cryptography.md).
 
 ## The TE wrapper
 

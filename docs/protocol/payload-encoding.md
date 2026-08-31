@@ -61,7 +61,7 @@ the `GREET` response without accounting for it yields `\0produc` where the info
 string should begin, which reads as an off-by-one in the unpacker rather than a
 missing field.
 
-Status values are in [[commands#Status codes]].
+Status values are in [Status codes](commands.md#status-codes).
 
 ## Paging
 
@@ -90,11 +90,11 @@ Neither the cap nor the paging appears in any published spec.
 
 **The only reliable stop condition is an empty page.** Entry counts per page
 vary with name length, so counting entries and inferring a page number does not
-work — see the trap in [[commands#LIST|LIST]].
+work — see the trap in [LIST](commands.md#list).
 
 **Paging is by byte, not by field.** A `METADATA` document can split a value
 across a page boundary; assembling before parsing is mandatory, not an
-optimisation. See [[commands#METADATA GET|METADATA GET]].
+optimisation. See [METADATA GET](commands.md#metadata-get).
 
 **Response size is not negotiable.** `FILE_INIT` carries a `maxResponseLen` word
 of `0x00400000`, and the device caps at 322 raw bytes regardless.

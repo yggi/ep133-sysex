@@ -22,7 +22,7 @@ items needing only analysis, because the two have very different costs.
 | What the `FILE_INIT` flags byte selects, given it is not read/write | Captures of the official tool across more operations |
 | Where OS 2.5 stores reverse and arpeggiator state | It is in neither metadata schema. Enumerate remaining node types, or diff a project TAR before and after toggling the feature |
 | Whether the device broadcasts metadata unprompted after on-device UI changes | Published sources claim it does; **zero** unsolicited messages in four full runs — though the device was never touched mid-run. Repeat a run while operating the device |
-| The project TAR layout, and which pad numbering its filenames use | Parse a real `.ppak`. Until then `PadNum` and `TarPos` stay separate branded types — [[address-space#Pad numbering|pad numbering]] |
+| The project TAR layout, and which pad numbering its filenames use | Parse a real `.ppak`. Until then `PadNum` and `TarPos` stay separate branded types — [pad numbering](protocol/address-space.md#pad-numbering) |
 | `ECHO` (`0x02`) and `PRODUCT_SPECIFIC` (`0x7F`) | See *Read path* below |
 
 ### The GET page size
@@ -34,13 +34,13 @@ difference between a progress bar and a background job.
 
 This is the gating unknown for sample download, and cheap to answer:
 `FILE_INIT`, then `GET_INIT` on a node that has just returned a clean `STAT`,
-then one `GET_DATA` page, and measure. Read-only, but read the [safety
-policy](../SAFETY.md) first — speculative opens are the one read-side operation
-that has wedged devices.
+then one `GET_DATA` page, and measure. Read-only, but read the [safety policy](../SAFETY.md)
+first — speculative opens are the one read-side operation that has wedged
+devices.
 
 ## Read path
 
-Both remaining items from the [[read-path-audit]] need physical access to a second
+Both remaining items from the [read path audit](firmware/read-path-audit.md) need physical access to a second
 unit and sit outside the scope of a read-only companion app.
 
 | Question | Requires |
@@ -55,13 +55,12 @@ In priority order.
 
 1. **Confirm the filter table layout on hardware.** The swept tables are
    established as filter coefficients — Q14, 91-step monotonic sweep, retuned
-   between versions; see
-   [[unencrypted-section#The data tail is a filter coefficient sweep|the sweep]].
-   What remains is the exact Direct-Form mapping — which column is `b0`, `a1`,
-   `a2` — and the second interleaved table's role, stereo pair or cascade stage.
-   One on-device correlation settles it: sweep the X/Y filter knob while
-   capturing parameter SysEx, and match the reported index to a table row.
-   Highest value, and it needs hardware rather than another file.
+   between versions; see [the sweep](firmware/unencrypted-section.md#the-data-tail-is-a-filter-coefficient-sweep). What remains is the exact Direct-Form
+   mapping — which column is `b0`, `a1`, `a2` — and the second interleaved
+   table's role, stereo pair or cascade stage. One on-device correlation settles
+   it: sweep the X/Y filter knob while capturing parameter SysEx, and match the
+   reported index to a table row. Highest value, and it needs hardware rather
+   than another file.
 
 2. **Name the plaintext section's peripheral writes.** A full disassembly with a
    PSoC 6 SVD loaded would confirm which filter and audio peripherals the blob
@@ -69,7 +68,7 @@ In priority order.
    to diff against.
 
 3. **Whether the SWD debug port was fused off in production.** The single
-   measurement that would collapse most of the uncertainty in [[threat-model]].
+   measurement that would collapse most of the uncertainty in the [threat model](firmware/threat-model.md).
    It is a hardware property, outside anything the software does, and this
    project does not probe it.
 
@@ -89,12 +88,12 @@ In priority order.
 For the record, so they are not re-opened:
 
 - The `.tfw` wrapper structure and version-field location — resolved by the
-  two-version diff, [[tfw-container#The TE wrapper|the wrapper diff]].
+  two-version diff, [the wrapper diff](firmware/tfw-container.md#the-te-wrapper).
 - The crypto scheme and its one deviation from stock MCUboot —
-  [[cryptography#One deviation from stock|one deviation from stock]].
+  [one deviation from stock](firmware/cryptography.md#one-deviation-from-stock).
 - Whether the signing key rotates — it does not.
 - The nature of the plaintext section — a stripped DSP blob with tuning tables,
-  [[unencrypted-section#What it is|what the section is]].
+  [what the section is](firmware/unencrypted-section.md#what-it-is).
 - Whether a third firmware version is needed — no. Two resolved the wrapper, the
   crypto and the section's nature. A version between 2.0.5 and 2.5.1 would only
   narrow *when* the filter retuning happened. The remaining firmware unknowns

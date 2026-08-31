@@ -28,13 +28,12 @@ When the device disagrees with a document, the document is what is wrong.
 
 ## Provenance
 
-**[verified] protocol claims** trace to a capture in [the trace
-archive](../traces/README.md) and, where they are machine-checkable, to a test
-in `src/__tests__/`. The chain is: trace file → fixture in
-`src/testing/fixtures.ts` → assertion.
+**[verified] protocol claims** trace to a capture in [the trace archive](../traces/README.md) and,
+where they are machine-checkable, to a test in `src/__tests__/`. The chain is:
+trace file → fixture in `src/testing/fixtures.ts` → assertion.
 
-**[verified] firmware claims** derive from the `.tfw` files identified in
-[[firmware-overview]], which Teenage Engineering distributes openly for updates. No
+**[verified] firmware claims** derive from the `.tfw` files identified in the
+[firmware analysis](firmware/firmware-overview.md), which Teenage Engineering distributes openly for updates. No
 protection measure was circumvented to produce them; the encrypted image body is
 never decrypted.
 
@@ -52,15 +51,18 @@ Every page carries YAML frontmatter:
 
 ## Links
 
-Pages link to each other with wikilinks — `[[framing]]`, or `[[framing|the frame layout]]` when
-the sentence needs different words. Targets are filenames without the extension,
-and every filename in `docs/` is unique, so the folder layout can change without
-rewriting links.
+Every link is an ordinary relative Markdown link, so it resolves the same way in
+GitHub's repository view, on npm, in an editor, and in any static-site
+generator: `[the frame layout](protocol/framing.md)`, with a `#heading-anchor` suffix where a link
+points into the middle of a page.
 
-Wikilinks resolve in Obsidian, Quartz, Foam and similar tooling. GitHub's
-repository view does not render them, so anything that must be clickable from
-GitHub or npm — the root `README.md`, links from `docs/` out to `SAFETY.md` or
-to source files — uses ordinary relative Markdown links instead.
+Link text is the target's `title` when the reference is to a whole page, and the
+heading text when it is to a section — except where the sentence needs different
+words, in which case it says them. Filenames in `docs/` are unique regardless of
+folder, so a page can be moved by fixing paths alone.
+
+The same applies outward: links from `docs/` to `SAFETY.md`, to the trace
+archive, or to source files are relative Markdown too.
 
 ## Voice
 
@@ -69,5 +71,5 @@ is itself the evidence: the arithmetic that rules out a 9-byte packing stride,
 the two-version diff that resolves the wrapper fields. Probe sessions, dead ends
 and the order in which things were learned are not part of the record.
 
-Anything still open lives in [[open-questions]], not scattered through the pages as
+Anything still open lives in [Open questions](open-questions.md), not scattered through the pages as
 asides.

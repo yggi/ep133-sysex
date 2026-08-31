@@ -35,7 +35,7 @@ Verified on the same unit before and after an official upgrade.
 | Pad metadata fields | 12 | identical |
 
 **A client needs no protocol-layer changes for 2.5.1.** Findings behind this
-table are in [[read-path-audit]].
+table are in the [read path audit](read-path-audit.md).
 
 ## Metadata schemas
 
@@ -52,7 +52,7 @@ table are in [[read-path-audit]].
 In 2.0.5 the trim points live on pads only. In 2.5.1 the slot record also
 carries them, as the full extent of the loaded PCM, while the pad values remain
 the active playback sub-range. Detail and the frames-not-bytes proof are in
-[[metadata-schemas#Slot-level trim points are new in 2.5|the schema page]].
+[the schema page](../protocol/metadata-schemas.md#slot-level-trim-points-are-new-in-25).
 
 `SLOT_FIELDS_2_0_5`, `SLOT_FIELDS_ADDED_2_5` and `novelFields()` in
 `src/metadata.ts` encode this split, so a device on either version parses
@@ -90,14 +90,14 @@ where both read `TE032AS001`.
 
 **The entire 8,816-byte file-size difference lives in the plaintext section**,
 and it is data, not code: the function count barely moves. See
-[[unencrypted-section#What it is|what the section is]].
+[what the section is](unencrypted-section.md#what-it-is).
 
 **The filter was retuned.** The coefficient tables share no rows between
 versions — the one finding here that is directly checkable by ear. See
-[[unencrypted-section#The filter was retuned between versions|the filter retune]].
+[the filter retune](unencrypted-section.md#the-filter-was-retuned-between-versions).
 
 **The signing key never rotated.** One key covers the whole 2.x line
-([[cryptography#The signing key has never rotated|the key never rotated]]).
+([the key never rotated](cryptography.md#the-signing-key-has-never-rotated)).
 
 ## What 2.5 changed that is invisible over SysEx
 

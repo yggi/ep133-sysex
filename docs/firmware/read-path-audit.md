@@ -18,12 +18,11 @@ exists — the audio engine does not apply the file layer's check — and it ret
 no bytes to the host.
 
 **Scope.** Defensive validation of the safe tier. Every probe behind these
-findings is read-only and stays on the safe side of the write-tier line in
-[[bricking-and-guardrails]]. Nothing here is a step this project takes further.
+findings is read-only and stays on the safe side of the write-tier line in the
+[write-tier guardrails](bricking-and-guardrails.md). Nothing here is a step this project takes further.
 
-Wire formats for the commands involved are in [[commands#GET|GET]] and
-[[commands#PLAYBACK|PLAYBACK]]; the flags byte is decoded in
-[[address-space#Node flags|node flags]].
+Wire formats for the commands involved are in [GET](../protocol/commands.md#get) and [PLAYBACK](../protocol/commands.md#playback); the flags byte
+is decoded in [node flags](../protocol/address-space.md#node-flags).
 
 ---
 
@@ -141,7 +140,7 @@ Of 45 nodes probed in the first scan, 12 responded and 23 errored, with zero
 timeouts. **Every responding node was type FILE or DIR.**
 
 The resulting map is complete and is documented as the address space in
-[[address-space#The node map|the node map]]. Two consequences:
+[the node map](../protocol/address-space.md#the-node-map). Two consequences:
 
 - **Slot ids are node ids.** `STAT(n)` for *n* in 1–999 returns the same node as
   the `/sounds` listing. There is no translation layer.
@@ -163,13 +162,13 @@ handling, and all paging mechanics are unchanged. The `PLAYBACK` offset
 divergence persists unchanged.
 
 **One check differs: slot-level metadata gained two fields.** Documented in
-[[metadata-schemas#Slot-level trim points are new in 2.5|the schema page]]. The full comparison is in [[version-matrix]].
+[the schema page](../protocol/metadata-schemas.md#slot-level-trim-points-are-new-in-25). The full comparison is in the [version matrix](version-matrix.md).
 
-The 2.5.1 engine rework — USB audio, and the filter retune in [[unencrypted-section#The filter was retuned between versions|the filter retune]]
+The 2.5.1 engine rework — USB audio, and the filter retune in [the filter retune](unencrypted-section.md#the-filter-was-retuned-between-versions)
 — is invisible at the SysEx layer. A client needs no protocol-layer changes for
 2.5.1.
 
 ## Not covered
 
 `PRODUCT_SPECIFIC` (`cmd=127`) and the `DFU` state machine are untested and stay
-that way; what would settle them, and at what cost, is in [[open-questions#Read path|open questions]].
+that way; what would settle them, and at what cost, is in [open questions](../open-questions.md#read-path).

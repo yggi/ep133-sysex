@@ -47,7 +47,7 @@ round for most microcontrollers and exactly right for PSoC 6:
 The flash references sit in the **top 128 KB of the 1 MB part**. On an STM32,
 `0x0800_xxxx` would be flash and `0x2000_0000` would be RAM; there are no
 `0x2000_0000` literal-pool references at all. This is the independent
-confirmation of the part family in [[hardware#Main processor|the main processor]].
+confirmation of the part family in [the main processor](hardware.md#main-processor).
 
 ## What it is
 
@@ -126,4 +126,4 @@ are the point of the section.
 
 The exact Direct-Form layout — which column is `b0` versus `a2` — and the second
 table's role. Both fall out of a short on-hardware correlation. See
-[[open-questions#Firmware|open questions]].
+[open questions](../open-questions.md#firmware).

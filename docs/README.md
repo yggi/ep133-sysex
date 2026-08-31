@@ -14,57 +14,58 @@ Teenage Engineering EP-133 K.O. II, as implemented by `@yggi/ep133-sysex`. The
 **firmware analysis** describes the hardware underneath it and the `.tfw` update
 container, and establishes why the library stops where it does.
 
-Conventions used throughout — confidence markers, frontmatter, wikilinks — are
-in [[conventions]].
+Conventions used throughout — confidence markers, frontmatter, link style — are
+in [Conventions](conventions.md).
 
 ## Protocol reference
 
 | Page | Covers |
 |---|---|
-| [[protocol-overview]] | What the protocol is, corrections to the published record, capture provenance |
-| [[transport]] | Web MIDI, origin requirements, delivery characteristics, latency |
-| [[framing]] | The SysEx frame and the 12-bit request id |
-| [[payload-encoding]] | The 7-bit codec, the status byte, the paging model |
-| [[commands]] | Command surface, every implemented operation, status codes |
-| [[address-space]] | Slots, filesystem nodes, pad numbering |
-| [[metadata-schemas]] | Slot and pad JSON schemas, write semantics |
-| [[audio-format]] | Sample rate, format, frame arithmetic |
+| [Protocol overview](protocol/protocol-overview.md) | What the protocol is, corrections to the published record, capture provenance |
+| [Transport and host layer](protocol/transport.md) | Web MIDI, origin requirements, delivery characteristics, latency |
+| [Framing and request ids](protocol/framing.md) | The SysEx frame and the 12-bit request id |
+| [Payload encoding](protocol/payload-encoding.md) | The 7-bit codec, the status byte, the paging model |
+| [Commands](protocol/commands.md) | Command surface, every implemented operation, status codes |
+| [Address space](protocol/address-space.md) | Slots, filesystem nodes, pad numbering |
+| [Metadata schemas](protocol/metadata-schemas.md) | Slot and pad JSON schemas, write semantics |
+| [Audio format](protocol/audio-format.md) | Sample rate, format, frame arithmetic |
 
 ## Firmware and hardware
 
 | Page | Covers |
 |---|---|
-| [[firmware-overview]] | Subject files, what was derived and how |
-| [[hardware]] | PSoC 63 main processor, board parts, peripheral map |
-| [[tfw-container]] | The `.tfw` byte map, MCUboot header, TLV trailer, TE wrapper |
-| [[cryptography]] | Signing and image encryption, and why DFU is closed |
-| [[unencrypted-section]] | The 86 KB plaintext Thumb-2 blob and its filter tables |
-| [[read-path-audit]] | Boundary analysis of the read-only SysEx surface |
-| [[threat-model]] | How closed the device is, ranked by realism |
-| [[bricking-and-guardrails]] | Failure modes and the guardrails any write tier needs |
-| [[version-matrix]] | Everything that differs between OS 2.0.5 and OS 2.5.1 |
+| [Firmware analysis overview](firmware/firmware-overview.md) | Subject files, what was derived and how |
+| [Hardware architecture](firmware/hardware.md) | PSoC 63 main processor, board parts, peripheral map |
+| [The .tfw container](firmware/tfw-container.md) | The `.tfw` byte map, MCUboot header, TLV trailer, TE wrapper |
+| [Image signing and encryption](firmware/cryptography.md) | Signing and image encryption, and why DFU is closed |
+| [The unencrypted section](firmware/unencrypted-section.md) | The 86 KB plaintext Thumb-2 blob and its filter tables |
+| [Read path boundary audit](firmware/read-path-audit.md) | Boundary analysis of the read-only SysEx surface |
+| [How closed the device is](firmware/threat-model.md) | How closed the device is, ranked by realism |
+| [Failure modes and write-tier guardrails](firmware/bricking-and-guardrails.md) | Failure modes and the guardrails any write tier needs |
+| [Version matrix — 2.0.5 vs 2.5.1](firmware/version-matrix.md) | Everything that differs between OS 2.0.5 and OS 2.5.1 |
 
 ## Project
 
 | Page | Covers |
 |---|---|
-| [[implementation-map]] | Which source file implements which section |
-| [[open-questions]] | Every unresolved item, with what would settle it |
+| [Implementation map](implementation-map.md) | Which source file implements which section |
+| [Open questions](open-questions.md) | Every unresolved item, with what would settle it |
 | [Safety policy](../SAFETY.md) | Capability tiers and the rules behind them |
 | [Acknowledgments](../ACKNOWLEDGMENTS.md) | The prior work this stands on |
 | [Trace archive](../traces/README.md) | First-party hardware captures behind the fixtures |
 
 ## Reading paths
 
-**Writing a client.** [[framing]] → [[payload-encoding]] → [[commands]] → [[address-space]]. The
-paging model in [[payload-encoding]] is the one part that cannot be skipped: naive
-enumeration silently under-reports.
+**Writing a client.** [Framing and request ids](protocol/framing.md) → [Payload encoding](protocol/payload-encoding.md) → [Commands](protocol/commands.md) →
+[Address space](protocol/address-space.md). The paging model in [Payload encoding](protocol/payload-encoding.md) is the one part that cannot
+be skipped: naive enumeration silently under-reports.
 
-**Auditing the library.** [[protocol-overview]] for provenance, then
-[[implementation-map]] to reach the code, then [[read-path-audit]] for what the firmware
-does and does not bounds-check.
+**Auditing the library.** [Protocol overview](protocol/protocol-overview.md) for provenance, then
+[Implementation map](implementation-map.md) to reach the code, then [Read path boundary audit](firmware/read-path-audit.md) for what the
+firmware does and does not bounds-check.
 
 **Deciding whether to add writes.** [Safety policy](../SAFETY.md) →
-[[bricking-and-guardrails]] → [[threat-model]]. In that order.
+[Failure modes and write-tier guardrails](firmware/bricking-and-guardrails.md) → [How closed the device is](firmware/threat-model.md). In that
+order.
 
-**Porting to a new firmware version.** [[version-matrix]] first.
+**Porting to a new firmware version.** [Version matrix — 2.0.5 vs 2.5.1](firmware/version-matrix.md) first.
