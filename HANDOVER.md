@@ -6,7 +6,8 @@ future you.
 ## Where it stands
 
 55 tests green. Builds to `dist` with declarations. The portability gate
-(`npm run typecheck`) passes with no DOM and no node types.
+(`npm run typecheck`) passes with no DOM and no node types. All three run in CI
+on push and pull request (`.github/workflows/ci.yml`).
 
 Implemented and verified against hardware on OS 2.5.1: framing, request-id
 correlation, 7-bit packing, the paging model, `GREET`, `FILE_INIT`, `LIST`,
@@ -44,6 +45,12 @@ This is still read-only and belongs in the safe tier.
 The package name assumes a scope you control. Either publish to npm under your
 scope, or set `publishConfig.registry` for GitHub Packages. Until then,
 consumers use `file:` or `npm link`.
+
+This now has a consumer waiting on it. KO-Multitool deploys from CI by checking
+this repository out beside itself and building it, which means it tracks this
+repository's default branch rather than a version — a commit here can break its
+deploy with nothing changed there. Publishing turns that coupling back into a
+dependency range.
 
 Suggested versioning: protocol *findings* are minor bumps (new capability),
 protocol *corrections* are patch bumps with a note in `docs/PROTOCOL.md`, and

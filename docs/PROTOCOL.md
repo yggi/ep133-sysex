@@ -57,6 +57,7 @@ platforms.
 | Origin | Secure context | MIDI grant |
 |---|---|---|
 | `https://…` | yes | works |
+| `https://…`, installed as a PWA (`display: standalone`) | yes | works |
 | `http://localhost` | yes | works |
 | `content://downloads` (a file opened locally on Android) | **yes** | **`NotAllowedError`** |
 
@@ -64,6 +65,19 @@ The `file://` case is the trap. Android hands local files a `content://` origin
 that *reports as a secure context*, so a naive check passes — but there is no
 per-origin permission store for such a document, and the grant is refused. A
 single-file build is fine for archiving and useless for talking to hardware.
+
+**Standalone mode does not break the grant.** An installed PWA runs on the
+origin it was installed from and reaches the same per-origin permission store,
+so SysEx works in the home-screen app exactly as it does in the tab. Verified
+2026-08-31 on Chrome for Android against a K.O. II on OS 2.5.1, with the app
+served over HTTPS from Cloudflare Pages.
+
+Getting there needs a *real* HTTPS origin, and for a reason worth separating
+out: `requestMIDIAccess` is satisfied by any secure context, including a dev
+server behind a self-signed certificate, but a service worker will not register
+on one — and Chrome will not offer an install without a registered worker. So a
+self-signed origin can talk to the device and still never become installable,
+which reads as a PWA problem and is really a certificate problem.
 
 ## 1.3 Delivery characteristics [verified]
 
