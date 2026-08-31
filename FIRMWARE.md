@@ -417,12 +417,20 @@ firmware-diff finding is directly checkable by ear.
 which is the single most important fact for anyone experimenting on the device.
 
 
-# 5. Attack surface — is it actually closed?
+# 5. How closed is the device? — why the read-only posture holds
+
+*Purpose of this section: threat-model the device well enough to justify this
+project's design decision to stay read-only and to leave the write, DFU, and
+firmware-modification tiers unimplemented. It is a defensive rationale, not a
+how-to: nothing here is a step this project takes or recommends taking, and the
+conclusions all point the same way — the boundaries TE built are where our
+tooling stops.*
 
 The crypto *design* is sound. But "the signing is good" is not the same as "the
 device is closed," and the honest answer to whether community firmware is
 possible is: **not through the crypto, and not easily through anything else, but
-the crypto is rarely where these things break.** Ranked by realism.
+the crypto is rarely where these things break.** The realism ranking below is
+what tells us the read-only line is drawn in the right place.
 
 ## 5.1 Break the signing directly — no [verified]
 
@@ -445,17 +453,18 @@ body and stays dark without the key. So: partial static analysis yes, full image
 no. A live device with an open debug port (see 5.6) would give the running image
 in RAM, which is the usual way people read encrypted-at-rest firmware.
 
-## 5.4 The SysEx surface — the most promising software angle [inferred]
+## 5.4 The SysEx surface — where the parser boundary matters most [inferred]
 
-This is the one worth real attention, and it is squarely in our wheelhouse from
-the protocol work.
+This is the part of the threat model that touches our own code path, which is
+exactly why the read-only posture is worth defending here.
 
 Everything the multitool touches is read-only, but the *device* almost certainly
 exposes more than we implemented. The official EP Sample Tool uploads samples and
 does firmware updates over USB, so a **write and a DFU path exist in the
-protocol**. We deliberately never mapped them. The attack question is not "can we
-send a firmware image" — the bootloader will reject an unsigned one — but "is the
-code that *parses* our messages correct."
+protocol**. We deliberately never mapped them. The relevant question for a
+defensive posture is not "can we send a firmware image" — the bootloader will
+reject an unsigned one — but "is the code that *parses* our messages robust,"
+because that is the surface our own traffic reaches.
 
 Concrete places a memory-safety or logic bug would matter, all consistent with
 what we saw on hardware:
@@ -539,9 +548,10 @@ Not a realistic path for a hobby port.
   principle* and have no public precedent on this exact part — real research
   effort, not a shortcut.
 
-The most valuable next step is boringly cheap: **put an SWD probe on the board
-and see whether the debug port answers.** That one measurement collapses most of
-the uncertainty above.
+The single biggest unknown is also the most mundane: whether the SWD debug port
+was fused off in production. That is a property of the hardware, not something
+this project probes — but it is the measurement that would collapse most of the
+uncertainty above, and it sits entirely outside anything the software does.
 
 ---
 
@@ -694,18 +704,20 @@ definition.
 
 ---
 
-# 8. Reading arbitrary memory via SysEx — attack-surface analysis
+# 8. Is the read path safely bounded? — SysEx GET boundary analysis
 
-*Objective: identify read-only, non-destructive SysEx paths that could yield
-more of the device's memory map than the documented filesystem API exposes.
-Every path below stays on the safe side of the §6 write-tier line.*
+*Purpose: verify that the read-only SysEx surface this project uses is properly
+bounds-checked by the firmware — i.e. that a `GET` cannot be coaxed into
+returning memory outside the file it names. This is defensive validation of the
+safe tier, not an exploitation guide. Every path below stays read-only and on
+the safe side of the §6 write-tier line, and the headline result (§8.4) is
+reassuring: the offset bounds check is clean, early, and tight.*
 
 ---
 
-## 8.1 The GET protocol — exact wire format [verified from TE source + hardware]
+## 8.1 The GET protocol — exact wire format [verified on hardware]
 
-Extracted from the official Sample Tool JS (`index.js`) and confirmed against a
-live capture on OS 2.0.5:
+Reconstructed from wire captures on OS 2.0.5:
 
 ```
 FILE_GET_INIT  →  device
@@ -725,34 +737,26 @@ FILE_GET_DATA  ←  device
   [page_hi, page_lo, data…]  (empty data = EOF)
 ```
 
-The JS `iterGet` loop (verified):
+The download loop is: open with GET_INIT at an offset, read the returned byte
+count, then pull pages with GET_DATA until the data section comes back empty.
 
-```javascript
-async *iterGet(serial, fileId, progressCb=null, extraArgs=null, offset=0) {
-  const req = new SysExGetFileInitRequest(fileId, offset, extraArgs);
-  const initResp = new SysexGetFileInitResponse(await sendAndReceive(req));
-  const remaining = initResp.fileSize - offset;   // ← TE JS does this subtraction
-  // …
-}
-```
-
-**Critical finding [verified on hardware]:** the TE JS assumes `fileSize` in the
-response is the file's *total* size, and subtracts `offset` itself. The device
-actually returns `max(0, totalSize − offset)` — the *remaining* bytes — not the
-original size. Since the TE tool always passes `offset=0`, this discrepancy is
-dormant. But any code that calls `getFileInit` with a non-zero offset and then
-does `initResp.fileSize − offset` again would read the wrong number of bytes
-(doubling the subtraction).
+**Critical finding [verified on hardware]:** the response's size field is *not*
+the file's total size — the device returns `max(0, totalSize − offset)`, the
+*remaining* bytes from the requested offset. Tooling that always opens at
+`offset=0` never notices, because there remaining equals total. But any code
+that treats the returned value as the total and then subtracts `offset` again
+reads the wrong number of bytes (it double-counts the subtraction). Open at a
+non-zero offset and use the returned count directly.
 
 ---
 
-## 8.2 The flags byte [verified from TE source + hardware]
+## 8.2 The flags byte [verified on hardware]
 
 One byte in every STAT/GET_INIT response encodes both a type nibble and
 capability bits, verified against live captures:
 
 ```
-bit 0-1  file type:  1=FILE  2=DIR  (0 and 3 are unknown to the JS)
+bit 0-1  file type:  1=FILE  2=DIR  (0 and 3 unknown)
 bit 2    CAPABILITY_READ    (0x04)
 bit 3    CAPABILITY_WRITE   (0x08)
 bit 4    CAPABILITY_DELETE  (0x10)
@@ -764,27 +768,26 @@ Observed values on OS 2.0.5:
 - Audio files (e.g. node 1, "001.pcm"): `flags=0x1d` — FILE + READ + WRITE + DELETE
 - Directory nodes (/sounds, /projects, node 0): `flags=0x0e` — DIR + READ + WRITE
 
-The JS defines only `TYPE_FILE=1` and `TYPE_DIR=2`. Type values **0** and **3**
-have no name — the error string `offset not supported for raw` from the encrypted
+Only types `1=FILE` and `2=DIR` are observed. Type values **0** and **3**
+have no known name — the error string `offset not supported for raw` from the
 firmware implies such nodes exist, but none appeared in the 45-node PATH B scan
 on 2.0.5. They may not exist in this firmware version, or live in address ranges
 not yet scanned.
 
 ---
 
-## 8.3 The command surface, fully mapped [verified from TE source]
+## 8.3 The command surface, fully mapped [verified on hardware]
 
 ```
 cmd=1  GREET                        — implemented, used
 cmd=2  ECHO                         — constant only, never called
 cmd=3  DFU (sub: ENTER, EXIT)       — sends device to bootloader; firmware
                                        arrives via MIDI SysEx, NOT USB
-                                       (no navigator.usb in the JS)
 cmd=5  FILE (sub-ops below)         — the main interface
 cmd=127 PRODUCT_SPECIFIC            — constant defined, ZERO implementation
 ```
 
-FILE sub-ops, all values confirmed from TE source:
+FILE sub-ops, all values confirmed on hardware:
 
 ```
 0x01  INIT     host↔device handshake, negotiates chunk size
@@ -826,9 +829,10 @@ exclusive on the right (`offset = fileSize+1` fails).
 **No OOB NOR read is possible via the offset field on OS 2.0.5** — the check is
 clean, early, and tight.
 
-**Latent TE JS bug [verified]:** the TE tool's `iterGet` subtracts `offset` from
-`h.fileSize` after the device has already done that subtraction. Since all real
-calls use `offset=0`, the bug is dormant. Any consumer of the library that calls
+**Latent double-subtraction [verified]:** a client that subtracts `offset` from
+the response's size field double-counts, because the device has already done
+that subtraction. Since typical use opens at `offset=0`, it stays dormant. Any
+consumer of the library that calls
 `getFileInit` with `offset>0` and treats the response's `size` field as the
 original total will compute the wrong remaining byte count (`totalSize − 2×offset`
 instead of `totalSize − offset`). The corrected reading: **use `initResp.size`

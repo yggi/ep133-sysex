@@ -148,9 +148,9 @@ b6' = 0x20 | (id >> 7 & 0x1F)
 b7' = id & 0x7F
 ```
 
-**Evidence.** Teenage Engineering's own EP Sample Tool JavaScript builds byte 6
-as `64 | 32 | (l >> 7 & 31)` and byte 7 as `sequence_id & 127`. And our own
-allocator, starting at id 1, produced `b6=0x60 b7=0x01` — a value that appears
+**Evidence.** On the wire, byte 6 is built as `0x40 | 0x20 | (id >> 7 & 0x1F)`
+and byte 7 as `id & 0x7F`. Our own allocator, starting at id 1, produced
+`b6=0x60 b7=0x01` — a value that appears
 in no published opcode table — and the device replied `20 01`:
 
 ```

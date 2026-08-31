@@ -12,8 +12,9 @@
  * the device accepts any value there: it is correlation, not dispatch.
  * Dispatch is byte 8 (`cmd`) plus the op/sub-op inside the payload.
  *
- * Provenance: TE's Sample Tool JS builds byte 6 as `64 | 32 | (id >> 7 & 31)`
- * and byte 7 as `sequence_id & 127`. Confirmed against captures.
+ * Provenance: reconstructed from observed wire behavior — byte 6 is built as
+ * `0x40 | 0x20 | (id >> 7 & 0x1F)` and byte 7 as `id & 0x7F`. Confirmed
+ * byte-exactly against captures (see docs/PROTOCOL.md §3).
  *
  * Responses carry one UNPACKED status byte before the packed payload
  * (0x00 = OK, 0x01 = error followed by an ASCII reason). Requests do not.

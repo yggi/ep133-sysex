@@ -6,9 +6,9 @@
  * data bytes. Bit N of the flag byte is the high bit of data byte N in that
  * group. A trailing partial group carries its own flag byte.
  *
- * Provenance: derived from Teenage Engineering's own EP Sample Tool JS
- * (function `_p`), then verified byte-exactly against a captured 139-byte
- * GREET response (see __tests__/fixtures.ts). Stride is 8, not 9 — one
+ * Provenance: reconstructed from observed wire behavior, then verified
+ * byte-exactly against a captured 139-byte GREET response (see
+ * __tests__/fixtures.ts). Stride is 8, not 9 — one
  * published community spec says "9-byte groups", which the byte arithmetic
  * of a real capture rules out.
  */

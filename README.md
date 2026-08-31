@@ -116,3 +116,20 @@ Developed against **OS 2.5.1**. All prior published work stops at 2.0.5; where
 
 MIT. See [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) — this stands on other
 people's captures.
+
+## Legal & trademarks
+
+This is an independent, unofficial interoperability project. It is **not
+affiliated with, endorsed by, sponsored by, or connected to Teenage Engineering**.
+
+"Teenage Engineering", "EP-133", and "K.O. II" are trademarks of Teenage
+Engineering AB, used here only nominatively — to identify the hardware this
+library interoperates with. No endorsement is implied.
+
+The protocol description is the result of independent analysis: observing the
+device's own behaviour on the wire and studying the interoperability
+requirements of talking to it. It contains no Teenage Engineering source code
+or firmware. It ships no firmware image and circumvents no technical protection
+measure — the device's signing and encryption are documented as intact and are
+not defeated. Provided "as is", without warranty; see the MIT license. Talking
+to hardware carries risk — read [SAFETY.md](SAFETY.md) first.

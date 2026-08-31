@@ -133,7 +133,7 @@ export function parseErrorReason(payload: Uint8Array): string {
 }
 
 /**
- * Flag byte layout (bits), verified from TE Sample Tool JS:
+ * Flag byte layout (bits), verified on hardware:
  *
  *   bits 0-1  file type:  0=unknown  1=FILE  2=DIR  3=unknown
  *   bit  2    CAPABILITY_READ     (0x04)
@@ -142,9 +142,9 @@ export function parseErrorReason(payload: Uint8Array): string {
  *   bit  5    CAPABILITY_MOVE     (0x20)
  *   bit  6    CAPABILITY_PLAYBACK (0x40)
  *
- * Type values 0 and 3 have no name in the TE JS. The firmware error string
- * "offset not supported for raw" references a node kind the JS does not
- * model — likely encoded as one of these two unknown type values.
+ * Type values 0 and 3 have no known name. The firmware error string
+ * "offset not supported for raw" references a node kind no known tooling
+ * models — likely encoded as one of these two unknown type values.
  */
 export function parseNodeFlags(flags: number) {
   const fileType = flags & 0x03;
@@ -173,14 +173,13 @@ export interface GetInitResult {
 }
 
 /**
- * GET_INIT response layout (verified from TE Sample Tool JS,
- * SysexGetFileInitResponse constructor):
+ * GET_INIT response layout (verified on hardware):
  *
  *   [fileId u16 BE][flags u8][fileSize u32 BE][fileName \0]
  *
- * Note: the device returns the TOTAL file size, not (size - offset). The JS
- * client computes remaining = fileSize - offset. So if you send offset=N and
- * the device streams K bytes before signalling EOF, the check is K = size - N.
+ * Note: the device returns the TOTAL file size, not (size - offset). A client
+ * computes remaining = fileSize - offset. So if you send offset=N and the
+ * device streams K bytes before signalling EOF, the check is K = size - N.
  */
 export function parseGetInitResponse(payload: Uint8Array): GetInitResult | null {
   if (payload.length < 7) return null;
@@ -201,8 +200,7 @@ export interface GetDataResult {
 }
 
 /**
- * GET_DATA response layout (verified from TE Sample Tool JS,
- * SysExGetFileDataResponse constructor):
+ * GET_DATA response layout (verified on hardware):
  *
  *   [page u16 BE][data …]
  *

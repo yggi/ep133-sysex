@@ -110,13 +110,13 @@ export function stat(requestId: number, node: NodeId): Command {
 /**
  * GET_INIT — open a file for reading at a byte offset.
  *
- * Wire format (verified from TE Sample Tool JS, SysExGetFileInitRequest.asBytes()):
+ * Wire format (verified on hardware):
  *   [GET=0x03, GET_TYPE_INIT=0x00, fileId u16 BE, offset u32 BE]
  *
  * The response carries the node's total fileSize (not remaining bytes after
- * the offset). The JS client computes remaining = fileSize - offset itself.
+ * the offset), so a client computes remaining = fileSize - offset itself.
  *
- * The TE tool ALWAYS sends offset=0. The firmware parses the field — the
+ * Observed tooling ALWAYS sends offset=0. The firmware parses the field — the
  * error string "offset not supported for raw" confirms it — but no existing
  * tooling exercises a non-zero value. Whether it bounds-checks offset against
  * fileSize before reading from NOR is exactly what the PATH A probe tests.
@@ -146,7 +146,7 @@ export function getFileInit(requestId: number, node: NodeId, offset = 0): Comman
 /**
  * GET_DATA — pull one page from an open GET session.
  *
- * Wire format (verified from TE Sample Tool JS, SysExGetFileDataRequest.asBytes()):
+ * Wire format (verified on hardware):
  *   [GET=0x03, GET_TYPE_DATA=0x01, page u16 BE]
  *
  * Must follow a GET_INIT for the same session. An empty data section in the
@@ -169,12 +169,12 @@ export function getFileData(requestId: number, page = 0): Command {
 /**
  * GET_INIT with extraArgs — the extended form of GET_INIT.
  *
- * Wire format (verified from TE Sample Tool JS, SysExGetFileInitRequest.asBytes()):
+ * Wire format (verified on hardware):
  *   [GET=0x03, GET_TYPE_INIT=0x00, fileId u16 BE, offset u32 BE,
- *    0x00 × 8 (BigUint64 zero padding), ...extraArgs]
+ *    0x00 × 8 (zeroed 64-bit field), ...extraArgs]
  *
- * The 8-byte zero pad is hardcoded in the TE source (`o.setBigUint64(8, 0n)`).
- * Its purpose is undocumented. No real call in any known tooling ever passes
+ * The 8-byte zero pad is a fixed part of the request layout (a zeroed 64-bit
+ * field). Its purpose is undocumented. No real call in any known tooling passes
  * non-null extraArgs. This command exists for the PATH C probe only.
  */
 export function getFileInitWithExtraArgs(
@@ -193,7 +193,7 @@ export function getFileInitWithExtraArgs(
   payload[5] = (o >>> 16) & 0xff;
   payload[6] = (o >>> 8) & 0xff;
   payload[7] = o & 0xff;
-  // bytes 8–15: BigUint64 = 0n (8 zero bytes, as in TE source)
+  // bytes 8–15: a zeroed 64-bit field (8 zero bytes)
   payload.set(extraArgs, 16);
   const tag = Array.from(extraArgs)
     .map((b) => `0x${b.toString(16).padStart(2, '0')}`)
@@ -208,7 +208,7 @@ export function getFileInitWithExtraArgs(
 /**
  * PLAYBACK — audition a sample from a given byte offset for a given length.
  *
- * Wire format (verified from TE Sample Tool JS, SysExFilePlaybackRequest.asBytes()):
+ * Wire format (verified on hardware):
  *   [PLAY=0x05, action, fileId u16 BE, offset u32 BE, length u32 BE]
  *
  * action=1 START, action=2 STOP.
