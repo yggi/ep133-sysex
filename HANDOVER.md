@@ -5,7 +5,7 @@ future you.
 
 ## Where it stands
 
-55 tests green. Builds to `dist` with declarations. The portability gate
+80 tests green. Builds to `dist` with declarations. The portability gate
 (`npm run typecheck`) passes with no DOM and no node types. All three run in CI
 on push and pull request (`.github/workflows/ci.yml`).
 
@@ -13,6 +13,15 @@ Implemented and verified against hardware on OS 2.5.1: framing, request-id
 correlation, 7-bit packing, the paging model, `GREET`, `FILE_INIT`, `LIST`,
 `STAT`, `METADATA GET`, the read-only `GET` and `PLAYBACK` builders, the node
 formulas for the whole project tree, and domain models for samples and pads.
+
+Added since: **`download.ts`**, the paged `GET` loop with a page-echo check and
+byte-offset resume; and **`device.ts`**, the two directory documents nobody had
+read — `/sounds` carrying filesystem capacity and the accepted-input contract,
+`/projects` naming the live project. The download loop has been exercised
+against a fake that pages the way the captures say the hardware does; **it has
+not yet moved bytes off a real device.** KO-Multitool carries a probe rung that
+settles that, including whether a resumed transfer returns the same bytes as a
+straight-through read.
 
 The documentation is indexed at [docs/README.md](docs/README.md); the
 [implementation map](docs/implementation-map.md) says which module implements
@@ -23,47 +32,37 @@ forbidden tiers.
 
 ## Next steps, in the order I would do them
 
-### 1. Answer the `GET` page-size question
-
-This is the gating unknown for everything downstream, and it is stated in full
-in [docs/open-questions.md](docs/open-questions.md#the-get-page-size). Metadata
-and `LIST` both cap at 320 data bytes per page. If `GET` does the same, a 44 kB
-sample is ~140 round trips and a 346 kB one is over a thousand — which decides
-whether sample download is a progress bar or a background job, and therefore
-what the API should look like.
-
-Cheap to answer: `FILE_INIT`, then `03 00 <fid>` on a node you have just
-`STAT`ed cleanly, then one `03 01` page, and measure. Read-only, but read
-SAFETY.md first — speculative opens are the one read-side operation that has
-wedged devices.
-
-### 2. Download (`GET`, `0x03`)
-
-Once the page size is known. Pages are raw little-endian s16; strip the 2-byte
-page echo, concatenate, trim to the size from the open response. A byte-exact
-round trip against a known slot is the acceptance test.
-
-This is still read-only and belongs in the safe tier.
-
-### 3. Publish
+### 1. Publish
 
 The package name assumes a scope you control. Either publish to npm under your
 scope, or set `publishConfig.registry` for GitHub Packages. Until then,
 consumers use `file:` or `npm link`.
 
-This now has a consumer waiting on it. KO-Multitool deploys from CI by checking
-this repository out beside itself and building it, which means it tracks this
-repository's default branch rather than a version — a commit here can break its
-deploy with nothing changed there. Publishing turns that coupling back into a
-dependency range.
+This now has a consumer waiting on it, and the coupling is the reason to hurry.
+KO-Multitool deploys from CI by checking this repository out beside itself and
+building it, which means it tracks this repository's *default branch* rather
+than a version — a commit here can break its deploy with nothing changed there.
+Publishing turns that coupling back into a dependency range.
 
 Suggested versioning: protocol *findings* are minor bumps (new capability),
 protocol *corrections* are patch bumps with a note in the relevant page under
-`docs/protocol/`, and
-anything that changes what a caller must pass is major. The protocol reference
-is the changelog that matters.
+`docs/protocol/`, and anything that changes what a caller must pass is major.
+The protocol reference is the changelog that matters.
 
-### 4. The write tier, if ever
+### 2. Lift the rest of the app's protocol code
+
+Two things still live in KO-Multitool that arguably belong here. Both are small
+and neither is urgent.
+
+- **`regionFor`** — clamping a trim into a byte region that is inside the file.
+  It exists because `PLAYBACK` is the one command whose offset the firmware does
+  **not** bounds-check, which is a fact this reference documents; a consumer
+  calling `filePlayback` directly has the same hazard and no clamp.
+- **WAV export and peak envelopes** — host-side audio, arguably not protocol at
+  all. It would need `channels`/`samplerate` from the slot document to be
+  honest about stereo, which the device says it accepts.
+
+### 3. The write tier, if ever
 
 `METADATA SET` is the smallest useful write and the one with a captured
 example. Before implementing it: read SAFETY.md end to end, back up the device,
@@ -94,6 +93,13 @@ final page proving slot ids are sparse.
   21 of 340 samples, with arithmetic that looks right.
 - **Two pad numbering conventions.** The branded `PadNum` and `TarPos` types
   exist because of this; do not collapse them until the TAR side is verified.
+- **A directory node's metadata is not empty.** `METADATA GET` on `/sounds` and
+  `/projects` returns real documents. Four hardware runs assumed otherwise
+  because nobody asked.
+- **Averaging page sizes understates them.** The last page of a transfer is
+  short, so a mean over pages reported 286 bytes where the device pages at 324 —
+  a 12% error in every duration derived from it. `Download.maxPage` is the
+  largest page seen, which is the page size.
 
 ## Open protocol questions
 

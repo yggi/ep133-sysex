@@ -22,12 +22,16 @@ source. Everything below `session` is byte-in, byte-out and needs no host.
 | [Address space](protocol/address-space.md) — sparse enumeration | `src/paging.ts` | `src/__tests__/sparse.test.ts` |
 | [Metadata schemas](protocol/metadata-schemas.md) | `src/metadata.ts` | `src/__tests__/metadata.test.ts` |
 | [Metadata schemas](protocol/metadata-schemas.md) — domain objects | `src/model.ts` | `src/__tests__/library.test.ts` |
+| [Metadata schemas](protocol/metadata-schemas.md) — directory documents | `src/device.ts` | `src/__tests__/device.test.ts` |
+| [Commands](protocol/commands.md) — GET, the paged read | `src/download.ts` | `src/__tests__/download.test.ts` |
 | [Audio format](protocol/audio-format.md) | `src/paging.ts` | `src/__tests__/enumerate.test.ts` |
 | [Transport and host layer](protocol/transport.md) | — | consumer's concern; the library takes a `Transport` |
 | Request/response correlation | `src/session.ts` | `src/__tests__/frame.test.ts` |
 
 Test doubles ship with the package under `@yggi/ep133-sysex/testing`:
-`src/testing/fixtures.ts` and `src/testing/fake-device.ts`.
+`src/testing/fixtures.ts`, `src/testing/fake-device.ts` and
+`src/testing/pcm-device.ts` — the last serving a whole file over `GET`, with
+the fault modes a transfer has to survive.
 
 ## Provenance chain
 

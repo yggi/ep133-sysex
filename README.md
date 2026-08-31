@@ -67,6 +67,8 @@ arithmetic shown in the [protocol reference](docs/protocol/protocol-overview.md)
 | `session` | request/response correlation over a `Transport` | [framing](docs/protocol/framing.md) |
 | `paging` | directory enumeration across the page cap | [payload encoding](docs/protocol/payload-encoding.md) |
 | `metadata` | paged JSON assembly, OS 2.0.5 and 2.5.1 field baselines | [metadata schemas](docs/protocol/metadata-schemas.md) |
+| `download` | a slot's audio, paged and resumable at a byte offset | [commands — GET](docs/protocol/commands.md#get) |
+| `device` | filesystem capacity, accepted formats, the live project | [directory metadata](docs/protocol/metadata-schemas.md#directory-metadata) |
 | `model` | samples and pads as domain objects | [metadata schemas](docs/protocol/metadata-schemas.md) |
 
 Everything below `session` is byte-in, byte-out and needs no host at all.

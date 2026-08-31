@@ -173,6 +173,23 @@ notices, because there remaining equals total — but a client that subtracts
 `offset` from the returned value double-counts and computes `totalSize − 2 ×
 offset`. Use the returned count directly.
 
+**A page carries 324 bytes**, and at the 4-8 ms round trip measured in the
+trace that is 40-80 kB/s: a 44 kB slot is about a second, the largest sample
+observed (346 kB) is 4-9 s, and a 40 MB library is 8-16 minutes. This is what
+decides whether a client shows a progress bar or runs a background job.
+
+**Two things a correct loop must refuse.** A short read is not a finished file
+— report what arrived and why it stopped, rather than returning a truncated
+buffer that looks whole. And the page echo has to be checked against the page
+requested: a device answering page 7 to a request for page 6 means the stream
+is desynced, and concatenating onward produces a plausible file made of the
+wrong bytes.
+
+Because the offset is bounds-checked and honest, **an interrupted transfer is
+resumable**: reopen at the byte count already collected. `src/download.ts`
+implements the loop; `src/__tests__/download.test.ts` asserts a byte-exact round
+trip and each way it can end early.
+
 Bounds behaviour, including which offsets are rejected and which node types
 `GET` accepts, is in the [read path audit](../firmware/read-path-audit.md).
 

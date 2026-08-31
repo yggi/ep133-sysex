@@ -15,6 +15,8 @@
  *   session   request/response correlation over a Transport
  *   paging    directory enumeration across the 320-byte page cap
  *   metadata  paged JSON assembly, plus the OS 2.0.5 / 2.5.1 field baselines
+ *   download  a slot's audio, paged, resumable at a byte offset
+ *   device    filesystem capacity, accepted formats, the live project
  *   model     samples and pads as domain objects
  *
  * Everything below `session` is byte-in, byte-out and needs no host at all.
@@ -31,4 +33,6 @@ export * from './decode.js';
 export * from './session.js';
 export * from './paging.js';
 export * from './metadata.js';
+export * from './download.js';
+export * from './device.js';
 export * from './model.js';

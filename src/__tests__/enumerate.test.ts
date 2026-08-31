@@ -6,6 +6,7 @@ import {
   formatBytes,
   formatRanges,
   framesFromBytes,
+  bytesFromFrames,
   summarizeRanges,
 } from '../paging.js';
 import { NODE } from '../ids.js';
@@ -90,5 +91,23 @@ describe('sparse slot space', () => {
   it('converts byte counts to frames as the device reports them', () => {
     // slot 1 on hardware: 44824 bytes, metadata sample.end 22412
     expect(framesFromBytes(44824)).toBe(22412);
+  });
+});
+
+describe('bytesFromFrames', () => {
+  it('is the inverse of framesFromBytes for whole frames', () => {
+    expect(bytesFromFrames(22412)).toBe(44824);
+    expect(framesFromBytes(bytesFromFrames(1234))).toBe(1234);
+  });
+
+  it('refuses to turn a negative frame count into a huge byte offset', () => {
+    // filePlayback coerces its offset with >>> 0, so -1 would go out as
+    // 0xFFFFFFFF — the one value the read-path audit found PLAYBACK accepts
+    // without any bounds check at all.
+    expect(bytesFromFrames(-1)).toBe(0);
+  });
+
+  it('truncates a fractional frame rather than emitting an odd byte offset', () => {
+    expect(bytesFromFrames(10.9)).toBe(20);
   });
 });

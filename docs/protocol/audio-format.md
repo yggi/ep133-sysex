@@ -43,5 +43,12 @@ A RIFF header with a `smpl` chunk and a `LIST`/`INFO`/`TNGE` chunk is required.
 OS 2.0 and later stores sub-46875 Hz material at its original rate and
 downsamples anything above.
 
-Helpers: `framesFromBytes()`, `estimateSeconds()` and `formatBytes()` in
-`src/paging.ts`.
+**The device accepts more than it stores.** The `/sounds` document advertises
+`channels: [1, 2]` and a sample-rate range of 1-65535 Hz — an input contract,
+not a description of what is on the flash. Every slot read from hardware is
+mono `s16` at the native rate. See [directory metadata](metadata-schemas.md#sounds--capacity-and-the-accepted-input-contract).
+
+Helpers: `framesFromBytes()`, `bytesFromFrames()`, `estimateSeconds()` and
+`formatBytes()` in `src/paging.ts`. Trim points are in frames and every protocol
+offset is in bytes, so anything turning a trim into a `GET` or `PLAYBACK` region
+crosses `bytesFromFrames()`.

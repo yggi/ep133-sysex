@@ -20,23 +20,11 @@ items needing only analysis, because the two have very different costs.
 | What `0C 00 00 02 00` means in the `FILE_INIT` response | Identical on both firmware versions; likely needs the encrypted image, or a capture of the official tool doing something that changes it |
 | What distinguishes `base_sku` from `sku` | A second unit — a different SKU, or a 128 MB model |
 | What the `FILE_INIT` flags byte selects, given it is not read/write | Captures of the official tool across more operations |
-| Where OS 2.5 stores reverse and arpeggiator state | It is in neither metadata schema. Enumerate remaining node types, or diff a project TAR before and after toggling the feature |
+| Where OS 2.5 stores reverse and arpeggiator state | It is in neither metadata schema, and not in any directory document either. Diff a project TAR before and after toggling the feature |
+| What `active` indexes on the `groups` and group nodes | Both report `{"active": 0}`. On `/projects` the field is a node id; here it is a position, of what is unestablished. Switch the device to group C and pad 5 by hand, re-read, and see which number moves |
 | Whether the device broadcasts metadata unprompted after on-device UI changes | Published sources claim it does; **zero** unsolicited messages in four full runs — though the device was never touched mid-run. Repeat a run while operating the device |
 | The project TAR layout, and which pad numbering its filenames use | Parse a real `.ppak`. Until then `PadNum` and `TarPos` stay separate branded types — [pad numbering](protocol/address-space.md#pad-numbering) |
 | `ECHO` (`0x02`) and `PRODUCT_SPECIFIC` (`0x7F`) | See *Read path* below |
-
-### The GET page size
-
-`METADATA` and `LIST` both cap at 320 data bytes per page. Whether `GET`
-negotiates anything larger decides the shape of the download path: at 320 bytes
-a 44 kB sample is ~140 round trips and a 346 kB one is over a thousand — the
-difference between a progress bar and a background job.
-
-This is the gating unknown for sample download, and cheap to answer:
-`FILE_INIT`, then `GET_INIT` on a node that has just returned a clean `STAT`,
-then one `GET_DATA` page, and measure. Read-only, but read the [safety policy](../SAFETY.md)
-first — speculative opens are the one read-side operation that has wedged
-devices.
 
 ## Read path
 
@@ -86,6 +74,16 @@ In priority order.
 ## Resolved
 
 For the record, so they are not re-opened:
+
+- **The `GET` page size**, and with it the shape of the download path. A page
+  carries 324 bytes; at the 4-8 ms round trip in the trace that is 40-80 kB/s,
+  so a 44 kB slot is about a second and a 40 MB library is 8-16 minutes.
+  Download is a progress bar, and a whole-library backup is a background job
+  rather than an impossibility. Implemented in `src/download.ts`.
+- **Whether tempo and sequencer patterns are reachable over SysEx.** They are
+  not — [directory metadata](protocol/metadata-schemas.md#directory-metadata).
+  Established with a control read in the same run, so it is a fact about the
+  firmware rather than about our request.
 
 - The `.tfw` wrapper structure and version-field location — resolved by the
   two-version diff, [the wrapper diff](firmware/tfw-container.md#the-te-wrapper).

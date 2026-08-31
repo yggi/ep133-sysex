@@ -164,3 +164,12 @@ export function firstFreeSlot(entries: { node: number }[], from = 1): number | n
 export function framesFromBytes(bytes: number): number {
   return Math.floor(bytes / 2);
 }
+
+/**
+ * The same relation the other way. Trim points (`sample.start`, `sample.end`)
+ * are in frames while every offset the protocol takes is in bytes, so anything
+ * turning a trim into a PLAYBACK or GET region crosses here.
+ */
+export function bytesFromFrames(frames: number): number {
+  return Math.max(0, Math.floor(frames)) * 2;
+}
