@@ -1,0 +1,22 @@
+{
+  "//": "Portability gate. lib is ES2022 only and types is empty: no DOM, no node.",
+  "//2": "Every host global the library may use is declared in src/host.d.ts.",
+  "//3": "If a `navigator` or `fetch` creeps in, this config fails the build.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2022"],
+    "types": [],
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"]
+}

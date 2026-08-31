@@ -1,0 +1,91 @@
+# Handover — @yggi/ep133-sysex
+
+State, and what to do next. Written for whoever picks this up, including
+future you.
+
+## Where it stands
+
+55 tests green. Builds to `dist` with declarations. The portability gate
+(`npm run typecheck`) passes with no DOM and no node types.
+
+Implemented and verified against hardware on OS 2.5.1: framing, request-id
+correlation, 7-bit packing, the paging model, `GREET`, `FILE_INIT`, `LIST`,
+`STAT`, `METADATA GET`, the node formulas for the whole project tree, and
+domain models for samples and pads.
+
+Not implemented, on purpose: everything in the write, destructive and
+forbidden tiers.
+
+## Next steps, in the order I would do them
+
+### 1. Answer the `GET` page-size question
+
+This is the gating unknown for everything downstream. Metadata and `LIST` both
+cap at 320 data bytes per page. If `GET` does the same, a 44 kB sample is ~140
+round trips and a 346 kB one is over a thousand — which decides whether sample
+download is a progress bar or a background job, and therefore what the API
+should look like.
+
+Cheap to answer: `FILE_INIT`, then `03 00 <fid>` on a node you have just
+`STAT`ed cleanly, then one `03 01` page, and measure. Read-only, but read
+SAFETY.md first — speculative opens are the one read-side operation that has
+wedged devices.
+
+### 2. Download (`GET`, `0x03`)
+
+Once the page size is known. Pages are raw little-endian s16; strip the 2-byte
+page echo, concatenate, trim to the size from the open response. A byte-exact
+round trip against a known slot is the acceptance test.
+
+This is still read-only and belongs in the safe tier.
+
+### 3. Publish
+
+The package name assumes a scope you control. Either publish to npm under your
+scope, or set `publishConfig.registry` for GitHub Packages. Until then,
+consumers use `file:` or `npm link`.
+
+Suggested versioning: protocol *findings* are minor bumps (new capability),
+protocol *corrections* are patch bumps with a note in `docs/PROTOCOL.md`, and
+anything that changes what a caller must pass is major. The protocol document
+is the changelog that matters.
+
+### 4. The write tier, if ever
+
+`METADATA SET` is the smallest useful write and the one with a captured
+example. Before implementing it: read SAFETY.md end to end, back up the device,
+and add the capability gating the app expects — a caller should not be able to
+reach a destructive operation by accident.
+
+## Adding a capture as a fixture
+
+The workflow that produced everything here:
+
+1. Run the probe app against hardware; it emits a JSONL capture.
+2. Transcribe the interesting message into `src/testing/fixtures.ts` with a
+   comment naming the device, firmware and date.
+3. Write a test that decodes it and asserts the *meaning*, not the bytes.
+4. Only then change the code.
+
+Two fixtures are worth understanding before you add more: `GREET_RESPONSE`,
+whose 139 bytes prove the packing stride, and `LIST_PAGE_16_SPARSE`, a real
+final page proving slot ids are sparse.
+
+## Traps that cost us time
+
+- **Status OK does not mean the response is useful.** `METADATA GET` without
+  the page word returns status 0 and the bytes `33 40`. Validate shape.
+- **Paging is by byte, not by field.** A metadata page can split the value
+  `255` across two pages. Concatenate before parsing.
+- **Walking a listing by entry count** instead of page number silently reports
+  21 of 340 samples, with arithmetic that looks right.
+- **Two pad numbering conventions.** The branded `PadNum` and `TarPos` types
+  exist because of this; do not collapse them until the TAR side is verified.
+
+## Open protocol questions
+
+Listed in `docs/PROTOCOL.md` §11. The interesting ones: where OS 2.5 stores
+reverse and arpeggiator state (it is in neither metadata schema), what
+`0C 00 00 02 00` means in the `FILE_INIT` response, and whether the device
+really broadcasts unsolicited messages — published sources say it does, we have
+never seen one in four full runs.
