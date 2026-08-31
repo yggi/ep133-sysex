@@ -14,7 +14,7 @@
  *
  * Provenance: reconstructed from observed wire behavior — byte 6 is built as
  * `0x40 | 0x20 | (id >> 7 & 0x1F)` and byte 7 as `id & 0x7F`. Confirmed
- * byte-exactly against captures (see docs/PROTOCOL.md §3).
+ * byte-exactly against captures (see docs/protocol/framing.md).
  *
  * Responses carry one UNPACKED status byte before the packed payload
  * (0x00 = OK, 0x01 = error followed by an ASCII reason). Requests do not.

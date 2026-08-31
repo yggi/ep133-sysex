@@ -168,6 +168,7 @@ export interface GetInitResult {
   typeLabel: string;
   /** True when the type nibble is not FILE or DIR — a "raw" or internal node. */
   isUnknownType: boolean;
+  /** Remaining bytes from the requested offset, NOT the file's total size. */
   size: number;
   name: string;
 }
@@ -175,11 +176,13 @@ export interface GetInitResult {
 /**
  * GET_INIT response layout (verified on hardware):
  *
- *   [fileId u16 BE][flags u8][fileSize u32 BE][fileName \0]
+ *   [fileId u16 BE][flags u8][remaining u32 BE][fileName \0]
  *
- * Note: the device returns the TOTAL file size, not (size - offset). A client
- * computes remaining = fileSize - offset. So if you send offset=N and the
- * device streams K bytes before signalling EOF, the check is K = size - N.
+ * Note: `size` is the REMAINING bytes from the offset the GET_INIT requested —
+ * the device returns max(0, totalSize - offset) and has already done the
+ * subtraction. Use it directly; subtracting offset again computes
+ * totalSize - 2*offset. The bug is latent at offset=0, where remaining equals
+ * total. Verified on OS 2.0.5 and 2.5.1, see docs/firmware/read-path-audit.md.
  */
 export function parseGetInitResponse(payload: Uint8Array): GetInitResult | null {
   if (payload.length < 7) return null;

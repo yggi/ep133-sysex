@@ -11,8 +11,12 @@ on push and pull request (`.github/workflows/ci.yml`).
 
 Implemented and verified against hardware on OS 2.5.1: framing, request-id
 correlation, 7-bit packing, the paging model, `GREET`, `FILE_INIT`, `LIST`,
-`STAT`, `METADATA GET`, the node formulas for the whole project tree, and
-domain models for samples and pads.
+`STAT`, `METADATA GET`, the read-only `GET` and `PLAYBACK` builders, the node
+formulas for the whole project tree, and domain models for samples and pads.
+
+The documentation is indexed at [docs/README.md](docs/README.md); the
+[implementation map](docs/implementation-map.md) says which module implements
+which page.
 
 Not implemented, on purpose: everything in the write, destructive and
 forbidden tiers.
@@ -21,8 +25,9 @@ forbidden tiers.
 
 ### 1. Answer the `GET` page-size question
 
-This is the gating unknown for everything downstream. Metadata and `LIST` both
-cap at 320 data bytes per page. If `GET` does the same, a 44 kB sample is ~140
+This is the gating unknown for everything downstream, and it is stated in full
+in [docs/open-questions.md](docs/open-questions.md#the-get-page-size). Metadata
+and `LIST` both cap at 320 data bytes per page. If `GET` does the same, a 44 kB sample is ~140
 round trips and a 346 kB one is over a thousand — which decides whether sample
 download is a progress bar or a background job, and therefore what the API
 should look like.
@@ -53,8 +58,9 @@ deploy with nothing changed there. Publishing turns that coupling back into a
 dependency range.
 
 Suggested versioning: protocol *findings* are minor bumps (new capability),
-protocol *corrections* are patch bumps with a note in `docs/PROTOCOL.md`, and
-anything that changes what a caller must pass is major. The protocol document
+protocol *corrections* are patch bumps with a note in the relevant page under
+`docs/protocol/`, and
+anything that changes what a caller must pass is major. The protocol reference
 is the changelog that matters.
 
 ### 4. The write tier, if ever
@@ -91,8 +97,9 @@ final page proving slot ids are sparse.
 
 ## Open protocol questions
 
-Listed in `docs/PROTOCOL.md` §11. The interesting ones: where OS 2.5 stores
-reverse and arpeggiator state (it is in neither metadata schema), what
-`0C 00 00 02 00` means in the `FILE_INIT` response, and whether the device
-really broadcasts unsolicited messages — published sources say it does, we have
-never seen one in four full runs.
+All of them are in [docs/open-questions.md](docs/open-questions.md), with what
+would settle each. The interesting ones: where OS 2.5 stores reverse and
+arpeggiator state (it is in neither metadata schema), what `0C 00 00 02 00`
+means in the `FILE_INIT` response, and whether the device really broadcasts
+unsolicited messages — published sources say it does, we have never seen one in
+four full runs.

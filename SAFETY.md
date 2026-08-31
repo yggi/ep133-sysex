@@ -19,6 +19,11 @@ Every command carries a `tier`. The tier is part of the type, not a comment.
 The probe build implements the safe tier only. Absence is a stronger guarantee
 than a disabled button.
 
+Before designing anything in the write tier, read [failure modes and
+guardrails](docs/firmware/bricking-and-guardrails.md) — it ranks what is
+recoverable, and lists the six constraints a data-write tier needs built in from
+the start rather than added afterwards.
+
 ## Rules
 
 1. `STAT` is safe for any node. It is the only operation we point at an
@@ -31,6 +36,11 @@ than a disabled button.
 5. Never synthesize a `.ppak` from scratch. Patch a real backup. The one
    attempt to build one from spec produced a persistent `ERROR CLOCK 43`.
 6. Back up before anything in the write tier. Every time.
+
+Rule 6 has a floor worth knowing: the bootloader enforces no rollback counter,
+so an official signed image is always a way back — as long as the bootloader
+itself still runs. See [how closed the device
+is](docs/firmware/threat-model.md#rollback-is-unenforced).
 
 ## Report privacy
 

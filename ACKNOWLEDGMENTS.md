@@ -28,5 +28,6 @@ file-format side.
 **Teenage Engineering** — for shipping a device whose protocol is consistent
 enough to learn by watching it on the wire.
 
-Where this repository disagrees with any of the above, `docs/PROTOCOL.md` says
-so and shows its working. Corrections welcome in both directions.
+Where this repository disagrees with any of the above, the [protocol
+reference](docs/protocol/protocol-overview.md#corrections-to-the-published-record)
+says so and shows its working. Corrections welcome in both directions.

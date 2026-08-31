@@ -1,0 +1,101 @@
+---
+title: Open questions
+summary: Everything unresolved, what would settle it, and what it would cost.
+tags: [meta]
+updated: 2026-08-31
+---
+
+# Open questions
+
+Every unresolved item, in one place, so the reference pages can state
+conclusions without hedging.
+
+Each entry names what would settle it. Items needing hardware are separated from
+items needing only analysis, because the two have very different costs.
+
+## Protocol
+
+| Question | What would settle it |
+|---|---|
+| What `0C 00 00 02 00` means in the `FILE_INIT` response | Identical on both firmware versions; likely needs the encrypted image, or a capture of the official tool doing something that changes it |
+| What distinguishes `base_sku` from `sku` | A second unit — a different SKU, or a 128 MB model |
+| What the `FILE_INIT` flags byte selects, given it is not read/write | Captures of the official tool across more operations |
+| Where OS 2.5 stores reverse and arpeggiator state | It is in neither metadata schema. Enumerate remaining node types, or diff a project TAR before and after toggling the feature |
+| Whether the device broadcasts metadata unprompted after on-device UI changes | Published sources claim it does; **zero** unsolicited messages in four full runs — though the device was never touched mid-run. Repeat a run while operating the device |
+| The project TAR layout, and which pad numbering its filenames use | Parse a real `.ppak`. Until then `PadNum` and `TarPos` stay separate branded types — [[address-space#Pad numbering|pad numbering]] |
+| `ECHO` (`0x02`) and `PRODUCT_SPECIFIC` (`0x7F`) | See *Read path* below |
+
+### The GET page size
+
+`METADATA` and `LIST` both cap at 320 data bytes per page. Whether `GET`
+negotiates anything larger decides the shape of the download path: at 320 bytes
+a 44 kB sample is ~140 round trips and a 346 kB one is over a thousand — the
+difference between a progress bar and a background job.
+
+This is the gating unknown for sample download, and cheap to answer:
+`FILE_INIT`, then `GET_INIT` on a node that has just returned a clean `STAT`,
+then one `GET_DATA` page, and measure. Read-only, but read the [safety
+policy](../SAFETY.md) first — speculative opens are the one read-side operation
+that has wedged devices.
+
+## Read path
+
+Both remaining items from the [[read-path-audit]] need physical access to a second
+unit and sit outside the scope of a read-only companion app.
+
+| Question | Requires |
+|---|---|
+| Whether `PRODUCT_SPECIFIC` (`cmd=127`) is dispatched at all | A sacrificial unit. First safe probe is an empty payload, before any sub-op |
+| What actually plays when `PLAYBACK` is given an out-of-range offset | Hardware audio capture. Optional — no bytes reach the host either way |
+| Whether a "raw" node type exists in any firmware version | Unknown. None is reachable in the u16 space on 2.0.5 or 2.5.1 |
+
+## Firmware
+
+In priority order.
+
+1. **Confirm the filter table layout on hardware.** The swept tables are
+   established as filter coefficients — Q14, 91-step monotonic sweep, retuned
+   between versions; see
+   [[unencrypted-section#The data tail is a filter coefficient sweep|the sweep]].
+   What remains is the exact Direct-Form mapping — which column is `b0`, `a1`,
+   `a2` — and the second interleaved table's role, stereo pair or cascade stage.
+   One on-device correlation settles it: sweep the X/Y filter knob while
+   capturing parameter SysEx, and match the reported index to a table row.
+   Highest value, and it needs hardware rather than another file.
+
+2. **Name the plaintext section's peripheral writes.** A full disassembly with a
+   PSoC 6 SVD loaded would confirm which filter and audio peripherals the blob
+   drives. The shared 2,660-byte preamble across versions gives a stable anchor
+   to diff against.
+
+3. **Whether the SWD debug port was fused off in production.** The single
+   measurement that would collapse most of the uncertainty in [[threat-model]].
+   It is a hardware property, outside anything the software does, and this
+   project does not probe it.
+
+4. **The digest algorithm on wrapper fields `A+5` / `B+7`.** Cosmetic. Not a
+   standard CRC or truncated hash. The two-version diff already closed the
+   fields' *meaning* — they track content, not size — so only the polynomial is
+   missing.
+
+5. **Whether the idle BLE radio advertises any GATT service.** A question for a
+   phone scan, not for a firmware file. Cheap to answer.
+
+6. **Where the MCUboot slots sit in the 1 MB flash.** `ih_load_addr` is 0, so
+   the bootloader decides; the answer is in the bootloader, not in these images.
+
+## Resolved
+
+For the record, so they are not re-opened:
+
+- The `.tfw` wrapper structure and version-field location — resolved by the
+  two-version diff, [[tfw-container#The TE wrapper|the wrapper diff]].
+- The crypto scheme and its one deviation from stock MCUboot —
+  [[cryptography#One deviation from stock|one deviation from stock]].
+- Whether the signing key rotates — it does not.
+- The nature of the plaintext section — a stripped DSP blob with tuning tables,
+  [[unencrypted-section#What it is|what the section is]].
+- Whether a third firmware version is needed — no. Two resolved the wrapper, the
+  crypto and the section's nature. A version between 2.0.5 and 2.5.1 would only
+  narrow *when* the filter retuning happened. The remaining firmware unknowns
+  need hardware, not more files.

@@ -36,36 +36,77 @@ JavaScript implementation, so anything running on a phone had to start from
 raw bytes.
 
 It also corrects several things in the published record, each with the
-arithmetic shown in [docs/PROTOCOL.md](docs/PROTOCOL.md):
+arithmetic shown in the [protocol reference](docs/protocol/protocol-overview.md):
 
 - **Byte 6 is a 12-bit request id, not an opcode.** Published tables list
   `0x61 = INIT`, `0x77 = INFO` and so on; those are request ids that recurred
   in one capture. Modelling it correctly turns blind 20–100 ms sleeps into real
   request/response correlation.
+  → [Framing and request ids](docs/protocol/framing.md)
 - **The 7-bit packing stride is 8, not 9.** A 162-byte GREET response cannot
   close at stride 9.
+  → [Payload encoding](docs/protocol/payload-encoding.md)
 - **Responses carry an unpacked status byte** that no published spec states.
 - **Responses are paged**: a 2-byte page header plus at most 320 data bytes.
   Undocumented anywhere, and the reason a naive listing reports 21 of 340
   samples.
 - **The LIST "constant zeros" are a page index.**
+  → [Commands](docs/protocol/commands.md)
 - **Slot ids are sparse and banked** — 340 samples spread over ids up to 724.
+  → [Address space](docs/protocol/address-space.md)
 
 ## What's in the box
 
-| Module | |
-|---|---|
-| `packing` | the 7-bit codec |
-| `frame` | SysEx framing, request ids, reassembly |
-| `ids` | branded slot/node/pad ids, node formulas |
-| `commands` | request builders, each tagged with a safety tier |
-| `decode` | response parsers |
-| `session` | request/response correlation over a `Transport` |
-| `paging` | directory enumeration across the page cap |
-| `metadata` | paged JSON assembly, OS 2.0.5 and 2.5.1 field baselines |
-| `model` | samples and pads as domain objects |
+| Module | | Reference |
+|---|---|---|
+| `packing` | the 7-bit codec | [payload encoding](docs/protocol/payload-encoding.md) |
+| `frame` | SysEx framing, request ids, reassembly | [framing](docs/protocol/framing.md) |
+| `ids` | branded slot/node/pad ids, node formulas | [address space](docs/protocol/address-space.md) |
+| `commands` | request builders, each tagged with a safety tier | [commands](docs/protocol/commands.md) |
+| `decode` | response parsers | [commands](docs/protocol/commands.md) |
+| `session` | request/response correlation over a `Transport` | [framing](docs/protocol/framing.md) |
+| `paging` | directory enumeration across the page cap | [payload encoding](docs/protocol/payload-encoding.md) |
+| `metadata` | paged JSON assembly, OS 2.0.5 and 2.5.1 field baselines | [metadata schemas](docs/protocol/metadata-schemas.md) |
+| `model` | samples and pads as domain objects | [metadata schemas](docs/protocol/metadata-schemas.md) |
 
 Everything below `session` is byte-in, byte-out and needs no host at all.
+
+## Documentation
+
+Start at the [documentation map](docs/README.md). It indexes both bodies of
+work and suggests reading paths.
+
+**Protocol reference** — [overview and corrections](docs/protocol/protocol-overview.md)
+· [transport](docs/protocol/transport.md)
+· [framing](docs/protocol/framing.md)
+· [payload encoding](docs/protocol/payload-encoding.md)
+· [commands](docs/protocol/commands.md)
+· [address space](docs/protocol/address-space.md)
+· [metadata schemas](docs/protocol/metadata-schemas.md)
+· [audio format](docs/protocol/audio-format.md)
+
+**Firmware and hardware** — [overview](docs/firmware/firmware-overview.md)
+· [hardware](docs/firmware/hardware.md)
+· [the `.tfw` container](docs/firmware/tfw-container.md)
+· [signing and encryption](docs/firmware/cryptography.md)
+· [the unencrypted section](docs/firmware/unencrypted-section.md)
+· [read path audit](docs/firmware/read-path-audit.md)
+· [threat model](docs/firmware/threat-model.md)
+· [failure modes and guardrails](docs/firmware/bricking-and-guardrails.md)
+· [version matrix](docs/firmware/version-matrix.md)
+
+**Project** — [safety policy](SAFETY.md)
+· [implementation map](docs/implementation-map.md)
+· [open questions](docs/open-questions.md)
+· [conventions](docs/conventions.md)
+· [handover](HANDOVER.md)
+· [trace archive](traces/README.md)
+· [acknowledgments](ACKNOWLEDGMENTS.md)
+
+Every claim carries a confidence marker — captured on hardware, borrowed from
+published work, inferred, disputed, or unknown. The
+[conventions](docs/conventions.md) page defines them and the trace-to-test
+provenance chain behind them.
 
 ## Testing without hardware
 
@@ -82,18 +123,21 @@ break naive clients — page indexing and the 320-byte cap. `FakeDevice({
 ignoreOffset: true })` models the pessimistic device where paging does nothing,
 so you can check your code degrades honestly.
 
-The fixtures are transcribed from captures of real hardware, and every
-[verified] claim in the protocol document is asserted against them.
+The fixtures are transcribed from [captures of real hardware](traces/), and
+every [verified] claim in the documentation is asserted against them.
 
 ## Safety
 
 Only the **safe tier** is implemented: `GREET`, `FILE_INIT`, `LIST`, `STAT`,
-`METADATA GET`. Write, destructive and forbidden tiers are absent by choice —
-absence is a stronger guarantee than a disabled flag. Read
-[SAFETY.md](SAFETY.md) before adding any of them.
+`METADATA GET`, and the read-only `GET` and `PLAYBACK` builders. Write,
+destructive and forbidden tiers are absent by choice — absence is a stronger
+guarantee than a disabled flag. Read [SAFETY.md](SAFETY.md) before adding any of
+them, and [failure modes and
+guardrails](docs/firmware/bricking-and-guardrails.md) before designing one.
 
 `DFU` is documented and deliberately unimplemented. The downside is a brick and
-the upside is nothing.
+the upside is nothing — [why, in
+detail](docs/firmware/cryptography.md#why-dfu-is-closed).
 
 ## Scripts
 
@@ -109,8 +153,10 @@ there are four. If a `navigator` or a `fetch` creeps in, the build fails.
 
 ## Firmware
 
-Developed against **OS 2.5.1**. All prior published work stops at 2.0.5; where
-2.5.1 differs, the protocol document says so.
+Developed against **OS 2.5.1**. All prior published work stops at 2.0.5; every
+known difference between the two is in the [version
+matrix](docs/firmware/version-matrix.md). No protocol-layer change is needed to
+support either.
 
 ## License
 

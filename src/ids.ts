@@ -11,7 +11,8 @@
  *
  * Node addressing uses PadNum (top-down). Both published community specs
  * agree on that, but they contradict each other about which convention the
- * project TAR's `pads/x/pNN` filenames use — see docs/PROTOCOL.md. Until we
+ * project TAR's `pads/x/pNN` filenames use — see
+ * docs/protocol/address-space.md. Until we
  * verify it ourselves, TarPos stays a separate branded type so the two can
  * never be mixed by accident.
  *

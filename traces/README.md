@@ -15,6 +15,11 @@ does two things:
    produced it. If a fixture ever looks wrong, the trace it came from is right
    here to re-read.
 
+The full chain — trace to fixture to assertion — is drawn in the
+[implementation map](../docs/implementation-map.md#provenance-chain), and the
+confidence markers it backs are defined in
+[conventions](../docs/conventions.md).
+
 ## Why this exists (the short version)
 
 The earliest fixtures were transcribed from a community bring-up trace that ships

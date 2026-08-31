@@ -113,16 +113,16 @@ export function stat(requestId: number, node: NodeId): Command {
  * Wire format (verified on hardware):
  *   [GET=0x03, GET_TYPE_INIT=0x00, fileId u16 BE, offset u32 BE]
  *
- * The response carries the node's total fileSize (not remaining bytes after
- * the offset), so a client computes remaining = fileSize - offset itself.
+ * The response's size field is the REMAINING bytes from the requested offset —
+ * max(0, totalSize - offset) — not the file's total size. Use it directly;
+ * subtracting offset again double-counts. Verified on OS 2.0.5 and 2.5.1, see
+ * docs/firmware/read-path-audit.md.
  *
- * Observed tooling ALWAYS sends offset=0. The firmware parses the field — the
- * error string "offset not supported for raw" confirms it — but no existing
- * tooling exercises a non-zero value. Whether it bounds-checks offset against
- * fileSize before reading from NOR is exactly what the PATH A probe tests.
+ * The offset is bounds-checked at INIT time: offset <= fileSize is accepted
+ * (offset == fileSize yields zero bytes), anything above returns
+ * "invalid offset". No out-of-bounds NOR read is reachable through this field.
  *
- * Safe tier: issues no write, delete, or DFU. Worst case: an error status or
- * data from an adjacent SPI-NOR region. Nothing touches internal flash.
+ * Safe tier: issues no write, delete, or DFU. Nothing touches internal flash.
  */
 export function getFileInit(requestId: number, node: NodeId, offset = 0): Command {
   const o = offset >>> 0; // force u32
@@ -174,8 +174,9 @@ export function getFileData(requestId: number, page = 0): Command {
  *    0x00 × 8 (zeroed 64-bit field), ...extraArgs]
  *
  * The 8-byte zero pad is a fixed part of the request layout (a zeroed 64-bit
- * field). Its purpose is undocumented. No real call in any known tooling passes
- * non-null extraArgs. This command exists for the PATH C probe only.
+ * field). Its purpose is undocumented, and the extension is inert: extraArgs
+ * of [0x00] and [0x01] both return responses byte-identical to the baseline
+ * call on OS 2.0.5 and 2.5.1. Kept for probe use only.
  */
 export function getFileInitWithExtraArgs(
   requestId: number,
@@ -213,10 +214,11 @@ export function getFileInitWithExtraArgs(
  *
  * action=1 START, action=2 STOP.
  *
- * The PATH A probe confirmed GET_INIT bounds-checks offset at INIT time
- * ("invalid offset" for offset > fileSize). PLAYBACK routes through the
- * audio DSP rather than the file-transfer layer — whether it shares that
- * check or has a separate (possibly looser) one is the PLAYBACK-offset probe.
+ * PLAYBACK routes through the audio DSP rather than the file-transfer layer,
+ * and does NOT share its offset bounds check: every offset up to 0xFFFFFFFF is
+ * accepted with status 0x00 on both OS 2.0.5 and 2.5.1, where GET_INIT would
+ * return "invalid offset". No bytes reach the host — audio plays through the
+ * device's own speaker. See docs/firmware/read-path-audit.md.
  *
  * Safe tier: nothing is written. Worst case is a brief audio glitch.
  */

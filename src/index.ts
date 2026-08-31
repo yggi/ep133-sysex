@@ -19,8 +19,8 @@
  *
  * Everything below `session` is byte-in, byte-out and needs no host at all.
  *
- * See docs/PROTOCOL.md for the reference, and SAFETY.md before you implement
- * anything in the write or destructive tiers.
+ * See docs/README.md for the reference index, and SAFETY.md before you
+ * implement anything in the write or destructive tiers.
  */
 
 export * from './packing.js';
