@@ -5,8 +5,12 @@ and published what they saw.
 
 **[garrettjwilke/ep_133_sysex_thingy](https://github.com/garrettjwilke/ep_133_sysex_thingy)**
 — the first public working SysEx dumps, the WAV header requirements, and the
-vendored bring-up trace (originally by wmealing) that every fixture in
-`src/lib/ep133/__tests__/fixtures.ts` is transcribed from.
+vendored bring-up trace (originally by wmealing) that bootstrapped this project.
+That repository ships under no license, so the fixtures in
+`src/testing/fixtures.ts` that were first transcribed from its trace are being
+re-derived from our own hardware captures — see [traces/](traces/). The
+protocol facts were never anyone's to own; this makes the captured bytes
+first-party too. The debt for getting the work off the ground stands regardless.
 
 **[icherniukh/ep133-krate](https://github.com/icherniukh/ep133-krate)** — the
 deepest live-wire RE published: captures, a confidence matrix, the upload and
@@ -21,7 +25,7 @@ hard way.
 file-format side.
 
 **Teenage Engineering** — for shipping a device whose protocol is consistent
-enough to learn by watching, and a web tool whose JS made the framing legible.
+enough to learn by watching it on the wire.
 
 Where this repository disagrees with any of the above, `docs/PROTOCOL.md` says
 so and shows its working. Corrections welcome in both directions.

@@ -1,13 +1,19 @@
 /**
- * Fixtures transcribed from published community captures of real hardware.
- * These are the only ground truth we have until the probe runs, so every
- * codec claim in the core is asserted against them.
+ * Fixtures — the ground truth every codec claim in the core is asserted
+ * against. Each carries an `@source` tag naming where its bytes came from.
  *
- * Sources:
- *  - GREET_RESPONSE, LIST_RESPONSE_HEAD, STAT_PROJECT1_RESPONSE:
- *    wmealing/KO2-SYSEX bring-up trace (device on OS 1.1.2), as vendored in
- *    garrettjwilke/ep_133_sysex_thingy/notes.
- *  - LIST_REQUEST, STAT_REQUEST, INIT_PAIR: same trace, host -> device side.
+ * Provenance model (see traces/README.md):
+ *  - `@source first-party` — captured on our own hardware, transcribed from a
+ *    committed trace in traces/. This is what we publish on.
+ *  - `@source borrowed … PENDING RECAPTURE` — transcribed from the community
+ *    bring-up trace (wmealing, via garrettjwilke/ep_133_sysex_thingy), which
+ *    ships under no license. Credited in ACKNOWLEDGMENTS.md and being replaced
+ *    with first-party captures — the protocol facts are unencumbered, but the
+ *    captured bytes should be our own. See traces/MANIFEST.md for the checklist.
+ *
+ * To replace a borrowed fixture: run the KO-Multitool probe against hardware,
+ * save the trace under traces/, then `node scripts/trace-to-fixtures.mjs` and
+ * lift the matching message, updating the `@source` tag to the trace file.
  *
  * LIST_RESPONSE_HEAD is truncated at a packed-group boundary and given a
  * closing F7 so it parses as a well-formed message; the original response is
@@ -16,8 +22,10 @@
 
 import { fromHex } from '../decode.js';
 
+/** @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE */
 export const GREET_REQUEST = fromHex('F0 00 20 76 33 40 77 14 01 F7');
 
+/** @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE */
 export const GREET_RESPONSE = fromHex(`
   F0 00 20 76 33 40 37 14 01 00
   00 70 72 6F 64 75 63 74
@@ -38,13 +46,18 @@ export const GREET_RESPONSE = fromHex(`
   00 33 50 54 56 32 4A 54
   F7`);
 
+/** @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE */
 export const GREET_INFO_STRING =
   'product:EP-133;mode:normal;sku:TE032AS001;os_version:1.1.2;' +
   'sw_version:1.1.2;bl_version:1000.0.10;serial:E3PTV2JT';
 
-/** Host -> device: LIST of node 1000 (/sounds). Packed flag byte 0x10 lifts 0x68 -> 0xE8. */
+/**
+ * Host -> device: LIST of node 1000 (/sounds). Packed flag byte 0x10 lifts 0x68 -> 0xE8.
+ * @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE
+ */
 export const LIST_REQUEST = fromHex('F0 00 20 76 33 40 77 1D 05 10 04 00 00 03 68 F7');
 
+/** @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE */
 export const LIST_RESPONSE_HEAD = fromHex(`
   F0 00 20 76 33 40 37 1D 05 00
   00 00 00 00 01 1D 00 00
@@ -54,22 +67,31 @@ export const LIST_RESPONSE_HEAD = fromHex(`
   00 70 63 6D 00
   F7`);
 
-/** Host -> device: STAT of node 3000 (project 1). Flag byte 0x04 lifts 0x38 -> 0xB8. */
+/**
+ * Host -> device: STAT of node 3000 (project 1). Flag byte 0x04 lifts 0x38 -> 0xB8.
+ * @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE
+ */
 export const STAT_REQUEST = fromHex('F0 00 20 76 33 40 77 1C 05 04 0B 0B 38 F7');
 
+/** @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE */
 export const STAT_PROJECT1_RESPONSE = fromHex(`
   F0 00 20 76 33 40 37 1C 05 00
   0A 0B 38 07 50 0E 00 00
   00 00 00 30 31 00
   F7`);
 
-/** The two-message session init the official tool sends, verbatim. */
+/**
+ * The two-message session init observed at handshake time.
+ * @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE
+ */
 export const INIT_PAIR = [
   fromHex('F0 00 20 76 33 40 61 17 01 F7'),
   fromHex('F0 00 20 76 33 40 61 18 05 00 01 01 00 40 00 00 F7'),
 ];
 
+/** @source public: standard MIDI universal system-exclusive inquiry (not TE-specific). */
 export const UNIVERSAL_INQUIRY = fromHex('F0 7E 7F 06 01 F7');
+/** @source borrowed: wmealing bring-up trace (OS 1.1.2) — PENDING RECAPTURE */
 export const UNIVERSAL_INQUIRY_RESPONSE = fromHex(
   'F0 7E 33 06 02 00 20 76 20 00 01 00 00 00 00 00 F7',
 );
@@ -79,6 +101,7 @@ export const UNIVERSAL_INQUIRY_RESPONSE = fromHex(
  * listing on a device holding 340 samples. Page header 00 10 = page 16, and
  * the four entries are ids 721-724 — proof that slot ids are sparse, since a
  * dense listing of 340 samples would end at 340.
+ * @source first-party (OS 2.5.1, 2026-08-30)
  */
 export const LIST_PAGE_16_SPARSE = fromHex(`
   F0 00 20 76 33 40 20 1A 05 00

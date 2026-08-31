@@ -24,6 +24,14 @@ Companion to the SysEx protocol reference. Same confidence markers:
 The two-version diff resolved the wrapper (§2.5) and let us characterise the
 crypto (§2.6). One more version would sharpen §3 but is no longer essential.
 
+**No protection measure was circumvented to produce this.** Every finding
+below comes from the plaintext regions of firmware files TE distributes openly
+for updates, and from the *public* structure of the signing and encryption
+scheme (MCUboot's documented format). The encrypted image body is never
+decrypted — §2.4 and §5.2 show why it can't be from the files alone, and it was
+not attempted. This is analysis of what ships in the clear, not defeat of what
+ships sealed.
+
 ---
 
 # 1. Hardware architecture
