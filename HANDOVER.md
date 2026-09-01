@@ -17,11 +17,16 @@ formulas for the whole project tree, and domain models for samples and pads.
 Added since: **`download.ts`**, the paged `GET` loop with a page-echo check and
 byte-offset resume; and **`device.ts`**, the two directory documents nobody had
 read — `/sounds` carrying filesystem capacity and the accepted-input contract,
-`/projects` naming the live project. The download loop has been exercised
-against a fake that pages the way the captures say the hardware does; **it has
-not yet moved bytes off a real device.** KO-Multitool carries a probe rung that
-settles that, including whether a resumed transfer returns the same bytes as a
-straight-through read.
+`/projects` naming the live project.
+
+**Both are verified on hardware** (OS 2.5.1, 2026-09-01). The download loop moved
+a 3,988-byte slot in 13 pages at 64.9 kB/s with the page size measured at
+exactly the 324 bytes the captures predicted, and a transfer reopened halfway
+returned bytes identical to the tail of the straight-through read. That last
+one is the property resumable backup rests on and it had never been tested.
+`active` also turned out to be a chain of node ids — `/projects` names the live
+project, its `groups` names the live group — confirmed by switching the device
+to group C and re-reading.
 
 The documentation is indexed at [docs/README.md](docs/README.md); the
 [implementation map](docs/implementation-map.md) says which module implements

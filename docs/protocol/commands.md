@@ -173,10 +173,16 @@ notices, because there remaining equals total — but a client that subtracts
 `offset` from the returned value double-counts and computes `totalSize − 2 ×
 offset`. Use the returned count directly.
 
-**A page carries 324 bytes**, and at the 4-8 ms round trip measured in the
-trace that is 40-80 kB/s: a 44 kB slot is about a second, the largest sample
-observed (346 kB) is 4-9 s, and a 40 MB library is 8-16 minutes. This is what
-decides whether a client shows a progress bar or runs a background job.
+**A page carries 324 bytes** — measured on hardware, not assumed. A 3,988-byte
+slot moved in 13 pages and 60 ms: **64.9 kB/s**, inside the 40-80 kB/s the
+round-trip timing predicted. At that rate a 40 MB library is **10.5 minutes**,
+which is what decides whether a client shows a progress bar or runs a background
+job.
+
+Note that a naive client measuring the page size by averaging bytes over pages
+gets it wrong: the last page of any transfer is short, so the mean understates
+the page size — 286 against a true 324 on a seven-page file. Take the largest
+page seen.
 
 **Two things a correct loop must refuse.** A short read is not a finished file
 — report what arrived and why it stopped, rather than returning a truncated
@@ -186,9 +192,13 @@ is desynced, and concatenating onward produces a plausible file made of the
 wrong bytes.
 
 Because the offset is bounds-checked and honest, **an interrupted transfer is
-resumable**: reopen at the byte count already collected. `src/download.ts`
-implements the loop; `src/__tests__/download.test.ts` asserts a byte-exact round
-trip and each way it can end early.
+resumable**: reopen at the byte count already collected. **[verified]** — a
+transfer reopened at the halfway point returned bytes identical to the tail of
+the straight-through read, checked on hardware rather than assumed, which is the
+property resumable backup rests on.
+
+`src/download.ts` implements the loop; `src/__tests__/download.test.ts` asserts a
+byte-exact round trip and each way it can end early.
 
 Bounds behaviour, including which offsets are rejected and which node types
 `GET` accepts, is in the [read path audit](../firmware/read-path-audit.md).

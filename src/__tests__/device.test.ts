@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { parseActiveProject, parseStorage, readDeviceState } from '../device.js';
+import { parseActiveGroup, parseActiveProject, parseStorage, readDeviceState } from '../device.js';
 import { Session } from '../session.js';
 import { PcmDevice } from '../testing/pcm-device.js';
 
@@ -121,4 +121,29 @@ describe('readDeviceState', () => {
     // The rest still arrived, so the caller is not left with nothing.
     expect(state.activeProject).toBe(8);
   }, 10000);
+});
+
+describe('parseActiveGroup', () => {
+  it('resolves a group node id to its letter, relative to its project', () => {
+    // The device was switched to group C during the sixth hardware run and
+    // project 08's groups document reported 10400.
+    expect(parseActiveGroup({ active: 10400 }, 8)).toEqual({ activeGroupNode: 10400, activeGroup: 'C' });
+    expect(parseActiveGroup({ active: 3200 }, 1)).toEqual({ activeGroupNode: 3200, activeGroup: 'A' });
+    expect(parseActiveGroup({ active: 3500 }, 1)).toEqual({ activeGroupNode: 3500, activeGroup: 'D' });
+  });
+
+  it('reads 0 as no active group, which is what an unused project reports', () => {
+    expect(parseActiveGroup({ active: 0 }, 1)).toEqual({});
+  });
+
+  it('keeps the raw node but names no group when it belongs to another project', () => {
+    // 10400 is group C of project 08, not of project 01. Resolving it anyway
+    // would report a group the device is not on.
+    expect(parseActiveGroup({ active: 10400 }, 1)).toEqual({ activeGroupNode: 10400 });
+  });
+
+  it('returns nothing for a document without the field', () => {
+    expect(parseActiveGroup({}, 1)).toEqual({});
+    expect(parseActiveGroup(null, 1)).toEqual({});
+  });
 });

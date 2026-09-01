@@ -8,18 +8,24 @@
  *
  *   /sounds    max_capacity, free_space_in_bytes, and a `formats` block
  *   /projects  active: the node id of the project the device is on
+ *   groups     active: the node id of the group that project is on
  *
- * The project, `groups` and group nodes carry nothing that resembles song
- * state — the live project's document is `{}` — which is how we know tempo and
- * sequencer patterns are not reachable over SysEx at all. See
- * docs/protocol/metadata-schemas.md.
+ * `active` is a chain of node ids, each pointing one level down: /projects
+ * names the live project, and that project's `groups` directory names the live
+ * group. Verified on hardware with the device switched to group C, which
+ * reported 10400 — project 08's group C under the node formula. An unused
+ * project's `groups` reports 0.
+ *
+ * None of it is song state. The live project's own document is `{}`, which is
+ * how we know tempo and sequencer patterns are not reachable over SysEx at
+ * all. See docs/protocol/metadata-schemas.md.
  *
  * Safe tier: GREET, FILE_INIT and METADATA GET. Nothing is written.
  */
 
 import { fileInit, greet } from './commands.js';
 import { parseDeviceInfo, type DeviceInfo } from './decode.js';
-import { nodeId, projectNode, NODE, PROJECTS } from './ids.js';
+import { groupNode, nodeId, projectNode, GROUPS, NODE, PROJECTS, type Group } from './ids.js';
 import { readMetadata } from './metadata.js';
 import type { Session } from './session.js';
 
@@ -116,6 +122,24 @@ export function parseActiveProject(fields: Record<string, unknown> | null): {
     if (projectNode(p) === activeNode) return { activeNode, activeProject: p };
   }
   return { activeNode };
+}
+
+/**
+ * Resolve a `groups` document's `active` to a group letter, the same way
+ * `parseActiveProject` resolves a project: by matching the node formula rather
+ * than inverting it. Needs the project, because the group nodes are relative to
+ * it. A value of 0 — what an unused project reports — resolves to nothing.
+ */
+export function parseActiveGroup(
+  fields: Record<string, unknown> | null,
+  project: number,
+): { activeGroupNode?: number; activeGroup?: Group } {
+  const activeGroupNode = num(fields?.['active']);
+  if (!activeGroupNode) return {};
+  for (const g of GROUPS) {
+    if (groupNode(project, g) === activeGroupNode) return { activeGroupNode, activeGroup: g };
+  }
+  return { activeGroupNode };
 }
 
 /** A GREET and two metadata reads. Well under a second on hardware. */

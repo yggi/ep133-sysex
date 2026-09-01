@@ -109,28 +109,40 @@ observed on hardware is mono `s16` at 46875 Hz, and this document still
 advertises stereo and a sample-rate range down to 1 Hz. It describes what the
 device will *accept*; see [audio format](audio-format.md) for what it stores.
 
-### /projects — the live project
+### `active` is a chain of node ids
+
+**[verified]** `/projects` and each project's `groups` directory both carry an
+`active` field, and each names the node one level down:
 
 ```json
-{"active": 10000}
+/projects                {"active": 10000}    project 08
+/projects/08/groups      {"active": 10400}    that project's group C
 ```
 
-The value is a **node id**, not a project number: 10000 is project 08 under the
-formula in [address space](address-space.md#project-tree). A client should
-resolve it by matching the formula rather than inverting it, and say what it saw
-when the id matches no project — an unfamiliar value rounded into a plausible
-project number is exactly the kind of confident wrong answer this reference
-exists to prevent.
+Both values are **node ids**, not ordinals: 10000 is project 08 and 10400 is its
+group C under the formula in [address space](address-space.md#project-tree).
+Confirmed by switching the device to group C by hand and re-reading.
+
+Resolve them by matching the node formula rather than inverting it, and say what
+you saw when an id matches nothing — an unfamiliar value rounded into a
+plausible project or group is exactly the kind of confident wrong answer this
+reference exists to prevent. `parseActiveProject()` and `parseActiveGroup()` in
+`src/device.ts` do this.
+
+**An inactive branch reports 0.** An unused project's `groups` returns
+`{"active": 0}`, as does a group that is not the one selected. Zero means "not
+here", not "the first one".
 
 ### The project tree carries nothing else
 
-**[verified]** The `groups` and group directories each return `{"active": 0}`.
-A **project** directory returns `{}` — three bytes, complete, on the project the
-device was actually on at the time.
+**[verified]** A **project** directory returns `{}` — three bytes, complete, on
+the project the device was actually on at the time. A group directory returns
+`{"active": …}` and nothing more.
 
-What `active` indexes on the `groups` and group nodes is **[unknown]**: on
-`/projects` the field is a node id, here it is a small integer and therefore a
-position, but of what has not been established. See [open questions](../open-questions.md).
+What a **group's** `active` names is still **[unknown]**: by the pattern above it
+should be the selected pad's node, but every group read so far has been an
+inactive one reporting 0. Reading the *active* group's document settles it. See
+[open questions](../open-questions.md).
 
 ## What is in neither schema
 
