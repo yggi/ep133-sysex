@@ -1,22 +1,35 @@
 name: CI
 
+# A witness, not the gate: the gate is `npm run verify`, run before every push.
+# When Actions is unavailable (minutes spent), a run fails in seconds with no step: that is no verdict.
+
 on:
-  push:
-    branches: [main]
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
   workflow_call:
 
+permissions:
+  contents: read
+
+concurrency:
+  # Prefixed with the repository, so a caller's own group never matches this one.
+  group: ep133-sysex-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # One job: each job is billed rounded up to a whole minute, so the steps share one.
   build:
+    # Ready pull requests only; by hand and when called, always.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
-      # The portability gate: compiles with no DOM and no node types.
-      - run: npm run typecheck
-      - run: npm run build
+      - run: npm ci --no-audit --no-fund
+      # The tests, the portability gate (no DOM, no node types) and the build.
+      - run: npm run verify

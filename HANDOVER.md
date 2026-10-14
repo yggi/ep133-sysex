@@ -6,8 +6,8 @@ future you.
 ## Where it stands
 
 55 tests green. Builds to `dist` with declarations. The portability gate
-(`npm run typecheck`) passes with no DOM and no node types. All three run in CI
-on push and pull request (`.github/workflows/ci.yml`).
+(`npm run typecheck`) passes with no DOM and no node types. `npm run verify`
+runs all three, and it is the check before every push; see [Checks](#checks).
 
 Implemented and verified against hardware on OS 2.5.1: framing, request-id
 correlation, 7-bit packing, the paging model, `GREET`, `FILE_INIT`, `LIST`,
@@ -69,6 +69,19 @@ is the changelog that matters.
 example. Before implementing it: read SAFETY.md end to end, back up the device,
 and add the capability gating the app expects — a caller should not be able to
 reach a destructive operation by accident.
+
+## Checks
+
+The gate is `npm run verify` (tests, typecheck, build), run before every push,
+where it costs nothing. A pull request names the commit that passed it.
+
+CI (`.github/workflows/ci.yml`) runs the same once per pull request that is out
+of draft, in one job, and by hand; nothing runs on a push. It is a witness, not
+required to merge. The account's Actions minutes are shared by every project
+and have run out before: then a run fails within seconds with no step, which is
+no verdict on the change. `node tools/measure/actions.mjs --status yggi/ep133-sysex`
+in [yggi/music-commons](https://github.com/yggi/music-commons/blob/main/CI-BUDGET.md)
+tells a blocked repository from a running one.
 
 ## Adding a capture as a fixture
 
