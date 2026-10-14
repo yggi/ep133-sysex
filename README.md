@@ -145,6 +145,7 @@ detail](docs/firmware/cryptography.md#why-dfu-is-closed).
 npm test         55 tests, no hardware needed
 npm run build    tsc -> dist, with .d.ts
 npm run typecheck
+npm run verify   all three; run it before every push
 ```
 
 `npm run typecheck` compiles with `lib: ["ES2022"]` and `types: []` — no DOM,
