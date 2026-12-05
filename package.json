@@ -1,6 +1,6 @@
 {
   "name": "@yggi/ep133-sysex",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Teenage Engineering EP-133 K.O. II SysEx protocol — framing, paging, metadata. Pure TypeScript, no dependencies, no I/O.",
   "keywords": [
     "ep-133",

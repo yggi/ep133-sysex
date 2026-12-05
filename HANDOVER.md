@@ -5,7 +5,7 @@ future you.
 
 ## Where it stands
 
-55 tests green. Builds to `dist` with declarations. The portability gate
+102 tests green. Builds to `dist` with declarations. The portability gate
 (`npm run typecheck`) passes with no DOM and no node types. `npm run verify`
 runs all three, and it is the check before every push; see [Checks](#checks).
 
@@ -13,6 +13,13 @@ Implemented and verified against hardware on OS 2.5.1: framing, request-id
 correlation, 7-bit packing, the paging model, `GREET`, `FILE_INIT`, `LIST`,
 `STAT`, `METADATA GET`, the read-only `GET` and `PLAYBACK` builders, the node
 formulas for the whole project tree, and domain models for samples and pads.
+
+Moved from KO-Multitool @ 8b4b49e (yggi/ep133-sysex#4), with their tests:
+`downloadSlot` (a slot's audio, resumable by offset, the page echo checked),
+`readDeviceState` (storage and the active project), `audition` (`PLAYBACK` of a
+region) and `toWav`, the one place the device's audio becomes a WAV. The
+download is verified against KO-Multitool's hardware runs (324 data bytes a
+page), not yet against a capture in this repository's traces.
 
 The documentation is indexed at [docs/README.md](docs/README.md); the
 [implementation map](docs/implementation-map.md) says which module implements
@@ -39,11 +46,10 @@ wedged devices.
 
 ### 2. Download (`GET`, `0x03`)
 
-Once the page size is known. Pages are raw little-endian s16; strip the 2-byte
-page echo, concatenate, trim to the size from the open response. A byte-exact
-round trip against a known slot is the acceptance test.
-
-This is still read-only and belongs in the safe tier.
+Done: `downloadSlot` (`src/download.ts`), moved from KO-Multitool, which
+measured 324 data bytes a page on hardware. What is left is a capture of it in
+`traces/`, so the page size is asserted here and not only there.
+It does not `STAT` before it opens (SAFETY.md rule 2): its callers do.
 
 ### 3. Publish
 

@@ -16,6 +16,10 @@
  *   paging    directory enumeration across the 320-byte page cap
  *   metadata  paged JSON assembly, plus the OS 2.0.5 / 2.5.1 field baselines
  *   model     samples and pads as domain objects
+ *   download  a slot's audio pulled page by page, resumable by offset
+ *   state     storage and the active project, from two directory documents
+ *   audition  PLAYBACK of a region on the device's own speaker
+ *   wav       the device's PCM as a .wav, and its peaks
  *
  * Everything below `session` is byte-in, byte-out and needs no host at all.
  *
@@ -32,3 +36,7 @@ export * from './session.js';
 export * from './paging.js';
 export * from './metadata.js';
 export * from './model.js';
+export * from './download.js';
+export * from './state.js';
+export * from './audition.js';
+export * from './wav.js';

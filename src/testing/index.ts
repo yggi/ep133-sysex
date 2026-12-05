@@ -4,8 +4,10 @@
  * Anything built on this protocol needs to be testable without a sampler on
  * the desk. FakeDevice replays real captured responses and models the two
  * behaviours that break naive clients — page indexing and the 320-byte page
- * cap — so consumers can exercise their own code against them.
+ * cap — so consumers can exercise their own code against them. PcmDevice
+ * holds one audio file and serves it page by page, for a download.
  */
 
 export * from './fixtures.js';
 export * from './fake-device.js';
+export { PcmDevice, type Faults } from './pcm-device.js';
