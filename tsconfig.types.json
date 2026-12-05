@@ -1,0 +1,6 @@
+{
+  "//": "The declarations a consumer typechecks against (types/, committed; `npm run types` writes them, scripts/types-fresh.mjs fails verify when they are stale), so a consumer with stricter settings reads these, not the sources. As yggi/webmidi's tsconfig.types.json @ 7acb327.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "declaration": true, "emitDeclarationOnly": true, "declarationMap": false, "sourceMap": false, "outDir": "types" },
+  "exclude": ["src/__tests__/**"]
+}

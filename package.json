@@ -2,24 +2,44 @@
   "name": "@yggi/ep133-sysex",
   "version": "0.1.0",
   "description": "Teenage Engineering EP-133 K.O. II SysEx protocol — framing, paging, metadata. Pure TypeScript, no dependencies, no I/O.",
-  "keywords": ["ep-133", "ep133", "ko-ii", "teenage-engineering", "sysex", "midi", "sampler"],
+  "keywords": [
+    "ep-133",
+    "ep133",
+    "ko-ii",
+    "teenage-engineering",
+    "sysex",
+    "midi",
+    "sampler"
+  ],
   "license": "MIT",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./testing": { "types": "./dist/testing/index.d.ts", "default": "./dist/testing/index.js" }
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./types/testing/index.d.ts",
+      "default": "./src/testing/index.ts"
+    },
+    "./package.json": "./package.json"
   },
-  "files": ["dist", "docs", "SAFETY.md"],
+  "files": [
+    "src",
+    "!src/__tests__",
+    "types",
+    "docs",
+    "SAFETY.md"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "verify": "npm test && npm run typecheck && npm run build",
-    "prepublishOnly": "npm test && npm run build"
+    "verify": "npm test && npm run typecheck && npm run build && node scripts/types-fresh.mjs",
+    "prepublishOnly": "npm test && npm run build",
+    "types": "tsc -p tsconfig.types.json"
   },
   "devDependencies": {
     "typescript": "^5.7.3",
