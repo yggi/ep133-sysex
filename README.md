@@ -143,10 +143,13 @@ detail](docs/firmware/cryptography.md#why-dfu-is-closed).
 
 ```
 npm test         55 tests, no hardware needed
-npm run build    tsc -> dist, with .d.ts
+npm run build    tsc -> dist, with .d.ts (KO-Multitool's CI builds it)
+npm run types    tsc -> types/, the declarations a consumer typechecks against
 npm run typecheck
-npm run verify   all three; run it before every push
+npm run verify   tests, typecheck, build, and types/ fresh; run it before every push
 ```
+
+A consumer depends on a tag, `github:yggi/ep133-sysex#vX.Y.Z`, as yggi/webmidi's do: its bundler compiles `src/`, and its typecheck reads `types/`, so its own stricter settings never reach this code.
 
 `npm run typecheck` compiles with `lib: ["ES2022"]` and `types: []` — no DOM,
 no node. Every host global the library uses is declared in `src/host.d.ts`;
