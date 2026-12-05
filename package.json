@@ -15,11 +15,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "types": "./types/index.d.ts",
       "default": "./src/index.ts"
     },
     "./testing": {
-      "types": "./src/testing/index.ts",
+      "types": "./types/testing/index.d.ts",
       "default": "./src/testing/index.ts"
     },
     "./package.json": "./package.json"
@@ -27,6 +27,7 @@
   "files": [
     "src",
     "!src/__tests__",
+    "types",
     "docs",
     "SAFETY.md"
   ],
@@ -36,8 +37,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "verify": "npm test && npm run typecheck && npm run build",
-    "prepublishOnly": "npm test && npm run build"
+    "verify": "npm test && npm run typecheck && npm run build && node scripts/types-fresh.mjs",
+    "prepublishOnly": "npm test && npm run build",
+    "types": "tsc -p tsconfig.types.json"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

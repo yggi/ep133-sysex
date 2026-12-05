@@ -1,0 +1,10 @@
+/**
+ * Test doubles, shipped with the library on purpose.
+ *
+ * Anything built on this protocol needs to be testable without a sampler on
+ * the desk. FakeDevice replays real captured responses and models the two
+ * behaviours that break naive clients — page indexing and the 320-byte page
+ * cap — so consumers can exercise their own code against them.
+ */
+export * from './fixtures.js';
+export * from './fake-device.js';
