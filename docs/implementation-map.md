@@ -2,7 +2,7 @@
 title: Implementation map
 summary: Which source file implements which part of the protocol, and which test asserts it.
 tags: [meta, reference]
-updated: 2026-08-31
+updated: 2026-12-05
 ---
 
 # Implementation map
@@ -23,11 +23,15 @@ source. Everything below `session` is byte-in, byte-out and needs no host.
 | [Metadata schemas](protocol/metadata-schemas.md) | `src/metadata.ts` | `src/__tests__/metadata.test.ts` |
 | [Metadata schemas](protocol/metadata-schemas.md) — domain objects | `src/model.ts` | `src/__tests__/library.test.ts` |
 | [Audio format](protocol/audio-format.md) | `src/paging.ts` | `src/__tests__/enumerate.test.ts` |
+| [Audio format](protocol/audio-format.md) — download | `src/download.ts` | `src/__tests__/download.test.ts`, `src/__tests__/device.test.ts` |
+| [Audio format](protocol/audio-format.md) — WAV and peaks | `src/wav.ts` | `src/__tests__/wav.test.ts`, `src/__tests__/device.test.ts` |
+| [Metadata schemas](protocol/metadata-schemas.md) — device state | `src/state.ts` | `src/__tests__/state.test.ts`, `src/__tests__/device.test.ts` |
+| [Read path audit](firmware/read-path-audit.md) — audition | `src/audition.ts` | `src/__tests__/audition.test.ts`, `src/__tests__/device.test.ts` |
 | [Transport and host layer](protocol/transport.md) | — | consumer's concern; the library takes a `Transport` |
 | Request/response correlation | `src/session.ts` | `src/__tests__/frame.test.ts` |
 
 Test doubles ship with the package under `@yggi/ep133-sysex/testing`:
-`src/testing/fixtures.ts` and `src/testing/fake-device.ts`.
+`src/testing/fixtures.ts`, `src/testing/fake-device.ts` and `src/testing/pcm-device.ts`.
 
 ## Provenance chain
 

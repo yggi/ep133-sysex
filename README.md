@@ -68,8 +68,14 @@ arithmetic shown in the [protocol reference](docs/protocol/protocol-overview.md)
 | `paging` | directory enumeration across the page cap | [payload encoding](docs/protocol/payload-encoding.md) |
 | `metadata` | paged JSON assembly, OS 2.0.5 and 2.5.1 field baselines | [metadata schemas](docs/protocol/metadata-schemas.md) |
 | `model` | samples and pads as domain objects | [metadata schemas](docs/protocol/metadata-schemas.md) |
+| `download` | `downloadSlot`: a slot's audio by `GET_INIT`/`GET_DATA`, resumable by offset, the page echo checked | [audio format](docs/protocol/audio-format.md) |
+| `state` | `readDeviceState`: storage and the active project from the directory documents | [metadata schemas](docs/protocol/metadata-schemas.md) |
+| `audition` | `audition`, `stopAudition`, `regionFor`: `PLAYBACK` of a region clamped inside the file | [read path audit](docs/firmware/read-path-audit.md) |
+| `wav` | `toWav` (46,875 Hz mono s16 under a 44-byte header) and `peaks` | [audio format](docs/protocol/audio-format.md) |
 
 Everything below `session` is byte-in, byte-out and needs no host at all.
+
+`download`, `state`, `audition` and `wav` moved here from KO-Multitool (@ 8b4b49e), each file naming where from; it pins a tag and drops its copies.
 
 ## Documentation
 
@@ -121,7 +127,9 @@ const session = new Session(new FakeDevice());
 `FakeDevice` replays real captured responses and models the two behaviours that
 break naive clients — page indexing and the 320-byte cap. `FakeDevice({
 ignoreOffset: true })` models the pessimistic device where paging does nothing,
-so you can check your code degrades honestly.
+so you can check your code degrades honestly. `PcmDevice` holds one audio file
+and serves it page by page, with faults to inject (an early EOF, a desynced
+page echo, a silent page, a refused open), for testing a download.
 
 The fixtures are transcribed from [captures of real hardware](traces/), and
 every [verified] claim in the documentation is asserted against them.
@@ -129,7 +137,11 @@ every [verified] claim in the documentation is asserted against them.
 ## Safety
 
 Only the **safe tier** is implemented: `GREET`, `FILE_INIT`, `LIST`, `STAT`,
-`METADATA GET`, and the read-only `GET` and `PLAYBACK` builders. Write,
+`METADATA GET`, and the read-only `GET` and `PLAYBACK` builders, with
+`downloadSlot`, `readDeviceState` and `audition` built on them. `audition` makes
+the device play through its own speaker; `PLAYBACK` writes nothing but does not
+bounds-check its offset, so every region goes through `regionFor`. `downloadSlot`
+opens a file: `STAT` the node first (rule 2). Write,
 destructive and forbidden tiers are absent by choice — absence is a stronger
 guarantee than a disabled flag. Read [SAFETY.md](SAFETY.md) before adding any of
 them, and [failure modes and
@@ -142,7 +154,7 @@ detail](docs/firmware/cryptography.md#why-dfu-is-closed).
 ## Scripts
 
 ```
-npm test         55 tests, no hardware needed
+npm test         102 tests, no hardware needed
 npm run build    tsc -> dist, with .d.ts (KO-Multitool's CI builds it)
 npm run types    tsc -> types/, the declarations a consumer typechecks against
 npm run typecheck
