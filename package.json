@@ -2,16 +2,34 @@
   "name": "@yggi/ep133-sysex",
   "version": "0.1.0",
   "description": "Teenage Engineering EP-133 K.O. II SysEx protocol — framing, paging, metadata. Pure TypeScript, no dependencies, no I/O.",
-  "keywords": ["ep-133", "ep133", "ko-ii", "teenage-engineering", "sysex", "midi", "sampler"],
+  "keywords": [
+    "ep-133",
+    "ep133",
+    "ko-ii",
+    "teenage-engineering",
+    "sysex",
+    "midi",
+    "sampler"
+  ],
   "license": "MIT",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./testing": { "types": "./dist/testing/index.d.ts", "default": "./dist/testing/index.js" }
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./src/testing/index.ts",
+      "default": "./src/testing/index.ts"
+    },
+    "./package.json": "./package.json"
   },
-  "files": ["dist", "docs", "SAFETY.md"],
+  "files": [
+    "src",
+    "!src/__tests__",
+    "docs",
+    "SAFETY.md"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
